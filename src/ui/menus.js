@@ -249,7 +249,10 @@ export function createMenus(ctx) {
     const steps = stepsOf(tt ? 'tt' : 'single'); // this screen only exists outside Grand Prix
     const kicker = t('menu.track.kicker', { mode: t(tt ? 'mode.tt.title' : 'mode.single.title'), n: steps.findIndex(([id]) => id === 'track') + 1, total: steps.length });
     chrome(el, { title: t('menu.track.title'), kicker, back });
-    const defs = ctx.cup().map((id) => ctx.tracks()[id]).filter(Boolean);
+    // Every track races here, the cup's in cup order first, then tracks outside the cup.
+    const cupIds = ctx.cup();
+    const ids = [...cupIds, ...Object.keys(ctx.tracks()).filter((id) => !cupIds.includes(id))];
+    const defs = ids.map((id) => ctx.tracks()[id]).filter(Boolean);
     const numEl = h('div', { class: 'kk-kicker' });
     const titleLt = lt('');
     const titleEl = h('div', { class: 'kk-h' }, titleLt);

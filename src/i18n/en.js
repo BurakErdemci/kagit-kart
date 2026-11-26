@@ -104,6 +104,8 @@ export default {
   'track.glacier.subtitle': 'A mountain pass at pink sunrise',
   'track.desk.name': 'The Writing Desk',
   'track.desk.subtitle': 'Out of the book and onto the reader\'s desk',
+  'track.disco.name': 'Disco Stage',
+  'track.disco.subtitle': 'Under the mirror ball, a floor that lights up on every beat',
 
   // items
   'item.rocket.name': 'Rocket Pencil',
@@ -249,6 +251,9 @@ export default {
   'story.glacier.1': 'Wheels slide on the ice. The cliff edge is the cut end of the page: below it there is only the desk.',
   'story.desk.0': 'In the last chapter the road spills out of the book and lands on the reader\'s desk. A ruler becomes a bridge, pencils become fences, paper clips become bends.',
   'story.desk.1': 'Seen from the edge of the desk, the book rises like a mountain. Reach the finish line before the ink dries!',
+  'story.disco.0': 'When the book closes, its pages start to dance. A paper mirror ball hangs from the ceiling and the floor tiles change colour on every beat.',
+  'story.disco.1': 'The road crosses the dance floor, climbs onto the stage and leaps off the speakers. Miss the beat and you sit out the last song!',
+  'scenery.disco.sign': 'DISCO',
   'story.default.0': 'A new road begins on this page. Paper hills stand up, lines come alive, and the race runs on until the next page.',
   'story.default.1': 'Before the reader turns the page, eight racers floor it one last time.',
 

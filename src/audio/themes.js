@@ -423,6 +423,92 @@ const desk = {
   finalLap: { form: ['C', 'B', 'C', 'A'] },
 };
 
+// ---- disco: four on the floor at 120 — octave bass, off-beat open hats, chicken-scratch guitar, string
+// swells, the leitmotif on a rhodes lead. It drives the beat clock the paper disco's lights follow
+// (audio/beat.js); the final lap only changes key, so the lights never leave 120.
+const discoA = "3 - 4 5 - - 1' - | 6 - - 5 - - 3 - | 4 - 5 6 - - 1' - | 5 - - - - - . . | 3 - 4 5 - - 3' - | 3' - 2' 1' - - 6 - | 6 - 4 2 - - 7, - | 1 - - - - - . .";
+const discoB = "5 - - 3 1' - 5 - | 7 - - 2' 4' - 2' - | 3' - - 1' 5 - 3 - | 5 - - - - - . . | 5 - - 3 1' - 5 - | 7 - - 2' 4' - 2' - | 6 - - 1' 3' - 1' - | 4 - - - 2 - - -";
+const fourFloor = { kick: 'X...X...X...X...', clap: '....X.......X...' };
+const discoHats = { hat: 'oooooooooooooooo', ohat: '..x...x...x...x.' };
+const disco = {
+  trim: -4.6, tempo: 120, beats: 4, steps: 4, key: 67, scale: 'dorian', beatClock: true,
+  lanes: {
+    lead: { inst: 'epiano', oct: 1, gain: 0.52, pan: 0.12, rev: 0.35, ring: 0.5 },
+    str: { inst: 'pad', lo: -3, hi: 14, n: 4, gain: 0.3, pan: -0.1, rev: 0.6 },
+    gtr: { inst: 'pluck', lo: 2, hi: 16, n: 3, strum: 0.006, gain: 0.3, pan: -0.3, rev: 0.15, vj: 0.25 },
+    stab: { inst: 'brass', lo: 0, hi: 17, n: 3, gain: 0.32, pan: 0.2, rev: 0.3 },
+    glass: { inst: 'glass', lo: 7, gain: 0.2, pan: 0.32, rev: 0.5, ring: 0.3 },
+    bass: { inst: 'bass', lo: -26, gain: 0.66, rev: 0.06, legato: 0.7 },
+    dr: { inst: 'kit', gain: 0.7, rev: 0.12, vj: 0.15 },
+    hats: { inst: 'kit', gain: 0.36, pan: 0.22, rev: 0.12, vj: 0.3 },
+  },
+  sections: {
+    intro: {
+      bars: 4, chords: ['i7', 'IV7', 'i7', 'IV7'], fill: false, vel: 1.4,
+      parts: {
+        str: { chord: true, v: 0.5 },
+        gtr: { comp: '. . x . . . x . . . x . . . x .' },
+        dr: { drum: { kick: 'X...X...X...X...' } },
+        hats: { drum: { ohat: '..x...x...x...x.' } },
+      },
+    },
+    A: {
+      bars: 8, chords: ['i7', 'IV7', 'i7', 'IV7', 'i7', 'IV7', 'bVII', 'i7'],
+      parts: {
+        lead: discoA,
+        gtr: { comp: '. . x . . . x . . . x . . . x .' },
+        bass: { bass: 'r 8 r 8 r 8 r 8' },
+        str: { chord: true, v: 0.35 },
+        dr: { drum: fourFloor, fill: { clap: '....X.......X.XX' } },
+        hats: { drum: discoHats },
+      },
+    },
+    B: {
+      bars: 8, chords: ['bVImaj7', 'bVII', 'i7', 'i7', 'bVImaj7', 'bVII', 'IV7', 'V7sus4 V7'],
+      parts: {
+        lead: discoB,
+        stab: { comp: '. . . . . . X - . . . . . . . .' },
+        gtr: { comp: 'o . x . o . x . o . x . o . x .' },
+        bass: { bass: 'r 8 5 8 r 8 7 8' },
+        str: { chord: true, v: 0.5 },
+        dr: { drum: fourFloor, fill: { clap: '....X...X.X.XXXX' } },
+        hats: { drum: discoHats },
+      },
+    },
+    A2: {
+      extends: 'A',
+      parts: {
+        glass: { arp: '1 3 5 8 5 3 1 3 1 3 5 8 5 3 1 3' },
+        bass: { bass: 'r 8 r 8 5 8 r 8' },
+      },
+    },
+    brk: {
+      bars: 4, chords: ['i7', 'i7', 'IV7', 'IV7'], fill: false,
+      parts: {
+        str: { chord: true, v: 0.65 },
+        glass: { arp: '1 . 3 . 5 . 8 . 5 . 3 . 1 . 3 .' },
+        bass: { bass: 'r - - - . . . .' },
+        dr: { drum: { kick: 'X...X...X...X...' } },
+      },
+    },
+    C: {
+      extends: 'A',
+      parts: {
+        str: { mel: discoA, oct: 1 },
+        stab: { comp: '. . . . . . X . . . . . X . . .' },
+        glass: { arp: '1 3 5 8 5 3 1 3 1 3 5 8 5 3 1 3' },
+        bass: { bass: 'r 8 5 8 r 8 7 8' },
+        dr: { drum: { ...fourFloor, crash: once('X...............', 8) }, fill: { clap: '....X.X.XXXXXXXX' } },
+        hats: { drum: { ...discoHats, shaker: 'x.o.x.o.x.o.x.o.' } },
+      },
+    },
+  },
+  form: ['A', 'B', 'A2', 'brk', 'C', 'B', 'C'], loopTo: 0,
+  intro: 'intro',
+  // Key up only: a fixed-tempo song (and the lights on its beat) cannot speed up.
+  finalLap: { form: ['C', 'B', 'C', 'A2'], tempo: 1 },
+};
+
 // ---- results: the leitmotif, unhurried — harp, rhodes, brushes ---------------------------------------
 const results = {
   tempo: 96, beats: 4, steps: 4, key: 65, scale: 'major', swing: 0.22, swingUnit: 2,
@@ -597,9 +683,9 @@ const finalLapSting = {
   form: ['f'],
 };
 
-export const THEMES = { title, meadow, bosphorus, glacier, desk, results, podium };
+export const THEMES = { title, meadow, bosphorus, glacier, desk, disco, results, podium };
 // Chapter id (ARCHITECTURE.md §1) → race theme. Other track ids fall back to genericTheme(def.music).
-export const CHAPTERS = { meadow, bosphorus, glacier, desk };
+export const CHAPTERS = { meadow, bosphorus, glacier, desk, disco };
 export const STINGERS = { finishWin, finishGood, finishOk, finalLap: finalLapSting };
 
 // Fallback for a chapter without an authored theme: built from its def.music.

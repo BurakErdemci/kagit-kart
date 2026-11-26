@@ -2,6 +2,7 @@
 // schedules them against the audio clock with a lookahead window, so timing never depends on frame rate.
 // The same code renders offline (OfflineAudioContext) for level checks.
 import { prng } from './dsp.js';
+import * as beatClock from './beat.js';
 
 export const SCALES = {
   major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10],
@@ -272,6 +273,9 @@ export function createMusic(ctx, dest, instruments, bank, opts = {}) {
   const lookahead = opts.lookahead ?? 0.3;
   const active = [];
   let onNote = opts.onNote || null;
+  // Only a live context drives the beat clock (audio/beat.js); offline level renders must not.
+  const offline = typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext;
+  const drivesBeat = (inst) => !offline && !!inst.theme.beatClock;
 
   function makeInstance(theme, o) {
     const C = compileTheme(theme);
@@ -327,6 +331,7 @@ export function createMusic(ctx, dest, instruments, bank, opts = {}) {
       rnd: prng(o.seed ?? 1234),
       loops: [],
     };
+    if (drivesBeat(inst)) beatClock.follow(ctx, at, inst.tempo, inst);
     return inst;
   }
 
@@ -370,6 +375,7 @@ export function createMusic(ctx, dest, instruments, bank, opts = {}) {
     }
     inst.sec = inst.C.sections[name];
     inst.bar = 0;
+    if (drivesBeat(inst)) beatClock.follow(ctx, inst.barStart, inst.tempo, inst);
     return true;
   }
 
@@ -425,6 +431,7 @@ export function createMusic(ctx, dest, instruments, bank, opts = {}) {
   }
 
   function retire(inst) {
+    beatClock.release(inst);
     try { inst.out.disconnect(); inst.wet.disconnect(); } catch { /* already detached */ }
     for (const n of inst.amb) { try { n.stop(); } catch { /* not started */ } }
   }
@@ -439,6 +446,7 @@ export function createMusic(ctx, dest, instruments, bank, opts = {}) {
 
   function fadeOut(inst, fade, at) {
     const t0 = Math.max(at, ctx.currentTime);
+    beatClock.release(inst);
     for (const g of [inst.out, inst.wet]) {
       g.gain.cancelScheduledValues(t0);
       g.gain.setValueAtTime(g.gain.value, t0);

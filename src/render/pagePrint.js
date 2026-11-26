@@ -7,7 +7,7 @@ import { t, upper } from '../i18n/i18n.js';
 const SERIF = 'Georgia, "Times New Roman", "Noto Serif", "DejaVu Serif", serif';
 
 const storyOf = (id) => {
-  const k = ['meadow', 'bosphorus', 'glacier', 'desk'].includes(id) ? id : 'default';
+  const k = ['meadow', 'bosphorus', 'glacier', 'desk', 'disco'].includes(id) ? id : 'default';
   return [t(`story.${k}.0`), t(`story.${k}.1`)];
 };
 

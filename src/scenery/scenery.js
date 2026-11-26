@@ -11,8 +11,9 @@ import * as meadow from './themes/meadow.js';
 import * as bosphorus from './themes/bosphorus.js';
 import * as glacier from './themes/glacier.js';
 import * as desk from './themes/desk.js';
+import * as disco from './themes/disco.js';
 
-const THEMES = { meadow, bosphorus, glacier, desk };
+const THEMES = { meadow, bosphorus, glacier, desk, disco };
 const CELL = 24;
 const SIGN_W = 20, SIGN_H = 8, SIGN_POST = 4;
 const REACH = 70; // clearance search radius; farther than this from any road counts as open page
@@ -297,6 +298,8 @@ export function createScenery(game, def, track) {
     Parts, mixHex, mats, popups, scatter, cluster, flatsBesideRaised, addStatic, trackPoint, faceRoad, standingOK, bandGap,
     inInfield, nearestIndex, alongTrack, overVoid, VOID_W,
     onUpdate(fn) { updaters.push(fn); },
+    // A texture the theme made: disposed with the scenery.
+    ownTexture(tex) { ownTextures.push(tex); return tex; },
   };
 
   const sign = placeChapterSign();

@@ -103,6 +103,8 @@ export default {
   'track.glacier.subtitle': 'Pembe gün doğumunda dağ geçidi',
   'track.desk.name': 'Yazı Masası',
   'track.desk.subtitle': 'Kitaptan çıkıp okurun masasına',
+  'track.disco.name': 'Disko Sahnesi',
+  'track.disco.subtitle': 'Ayna topun altında, her vuruşta yanan pist',
 
   // items
   'item.rocket.name': 'Roket Kalem',
@@ -248,6 +250,9 @@ export default {
   'story.glacier.1': "Buzun üstünde tekerler kayar. Uçurumun kenarı sayfanın kesik ucudur: aşağıda yalnızca masa vardır.",
   'story.desk.0': "Son bölümde yol kitabın dışına taşar ve okuyucunun masasına iner. Cetvel köprü olur, kurşunkalemler çit, ataşlar viraj.",
   'story.desk.1': "Masanın kenarından bakınca kitap bir dağ gibi yükselir. Mürekkep kurumadan bitiş çizgisine!",
+  'story.disco.0': "Kitap kapanınca sayfalar dans etmeye başlarmış. Kâğıttan ayna top tavandan sarkar, pistin karoları her vuruşta başka bir renge boyanırmış.",
+  'story.disco.1': "Yol pistin ortasından geçer, sahneye tırmanır ve hoparlörlerin üstünden atlar. Ritmi kaçıran son şarkıda kenarda kalır!",
+  'scenery.disco.sign': 'DİSKO',
   'story.default.0': "Bu sayfada yeni bir yol başlar. Kâğıttan tepeler kalkar, çizgiler canlanır ve yarış bir sonraki sayfaya kadar sürer.",
   'story.default.1': "Okuyucu sayfayı çevirmeden önce sekiz sürücü son kez gaza basar.",
 

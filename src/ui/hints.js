@@ -94,7 +94,7 @@ export function createHints(ctx) {
   }
 
   function openTeach() {
-    if (teach || game.settings?.seenTutorial) return;
+    if (teach || game.mode === 'training' || game.settings?.seenTutorial) return;
     const dev = ctx.device();
     if (dev === 'touch') {
       const tilt = game.settings?.steerMode === 'tilt';
@@ -140,8 +140,8 @@ export function createHints(ctx) {
   return {
     el, sysEl, bind, unbind,
     onCountdown({ n }) { if (n === 3) openTeach(); },
-    onDrift({ kart, state, tier }) { if (kart === game.player && state === 'tier' && tier === 1) once('tier'); },
-    onItemGet({ kart }) { if (kart === game.player) once('item'); },
+    onDrift({ kart, state, tier }) { if (game.mode !== 'training' && kart === game.player && state === 'tier' && tier === 1) once('tier'); },
+    onItemGet({ kart }) { if (game.mode !== 'training' && kart === game.player) once('item'); },
 
     update(dt, view) {
       updateHw(view);
@@ -162,7 +162,7 @@ export function createHints(ctx) {
         }
       }
       const p = game.player;
-      if (view === 'race' && game.phase === 'race' && p && race) {
+      if (view === 'race' && game.phase === 'race' && game.mode !== 'training' && p && race) {
         const ti = p.trackInfo;
         const idx = ti?.index;
         if (!seen.corner && typeof idx === 'number' && (p.speed || 0) > 8 && race.turn[idx % race.n] > 0.6) once('corner');

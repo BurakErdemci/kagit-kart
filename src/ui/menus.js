@@ -2,8 +2,9 @@
 // chapter card shown during the intro flyover.
 import { h, svg, clear, tilt, up, cap, lt, setLt } from './dom.js';
 import { FocusList } from './nav.js';
-import { MODE_ART, portrait, trackSketch } from './icons.js';
+import { MODE_ART, TRAINING_ICON, portrait, trackSketch } from './icons.js';
 import { createSettingsForm, createControlsForm } from './forms.js';
+import { buildChoiceScreen } from './tutorial.js';
 import { t } from '../i18n/i18n.js';
 
 const BACK_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#f3ead3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -57,7 +58,8 @@ export function createMenus(ctx) {
     ctx.click();
     ctx.api('unlockAudio');
     try { game.renderer?.domElement?.focus?.({ preventScroll: true }); } catch { /* focus is best effort */ }
-    ctx.api('setMenuScreen', 'mode');
+    const needChoice = !!game.touch && !game.settings?.seenTutorial && !game.settings?.seenTutorialChoice;
+    ctx.api('setMenuScreen', needChoice ? 'tutorialChoice' : 'mode');
   }
 
   // The tag folds down as the cover opens and stands up again once the book has shut.
@@ -144,12 +146,16 @@ export function createMenus(ctx) {
     });
     el.appendChild(row);
     const mini = h('div', { class: 'kk-mini' });
-    const mk = (label, icon, target, i) => {
-      const b = popDelay(h('button', { class: 'kk-minibtn kk-pop' }, sheet([svg(icon), label], { dk: 3 + i, rot: tilt(5 + i) })), 3 + i);
+    const mk = (label, icon, fn, i) => {
+      const b = popDelay(h('button', { class: 'kk-minibtn kk-pop' }, sheet([svg(icon), label], { dk: 3 + (i % 2), rot: tilt(5 + i) })), 3 + i);
       mini.appendChild(b);
-      return { el: b, confirm: () => ctx.api('setMenuScreen', target) };
+      return { el: b, confirm: fn };
     };
-    items.push(mk(t('menu.settings'), GEAR, 'settings', 0), mk(t('menu.controls'), PAD, 'controls', 1));
+    items.push(
+      mk(t('menu.settings'), GEAR, () => ctx.api('setMenuScreen', 'settings'), 0),
+      mk(t('menu.controls'), PAD, () => ctx.api('setMenuScreen', 'controls'), 1),
+      mk(t('menu.training'), TRAINING_ICON, () => ctx.api('startRace', { mode: 'training', track: 'meadow', cls: '80', cpuCount: 0, character: 'tilki', skipIntro: true, laps: 99 }), 2),
+    );
     el.appendChild(mini);
     const focus = new FocusList(ctx, { onBack: back });
     const idx = Math.max(0, MODES.findIndex((m) => m.id === game.selection?.mode));
@@ -302,7 +308,8 @@ export function createMenus(ctx) {
   }
 
   const BUILDERS = { mode: buildMode, class: buildClass, character: buildCharacter, track: buildTrack,
-    settings: () => buildForm('settings'), controls: () => buildForm('controls') };
+    settings: () => buildForm('settings'), controls: () => buildForm('controls'),
+    tutorialChoice: () => buildChoiceScreen(ctx) };
 
   // late: the first screen after the title waits for the book's cover to land before its cards rise.
   function show(name, { late = false } = {}) {

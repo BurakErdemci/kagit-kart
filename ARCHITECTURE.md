@@ -434,6 +434,15 @@ on the first race (storage flag) a controls card for desktop/gamepad or a
 taped-paper left/right split overlay on touch during the countdown (folds on
 GO); one-time contextual hints per device. Portrait on a phone is playable
 (horizontal FOV); show a one-time "Yatay çevirirsen daha iyi" hint.
+**Training**: on first launch on touch (`!seenTutorial && !seenTutorialChoice`),
+cover opens to a Tilt-vs-Touch steering choice (`DeviceOrientationEvent.requestPermission()`
+synchronously on tap; `steerMode` defaults to `'tilt'` on touch, falling back to
+`'touch'` with a toast if denied or no `deviceorientation` arrives within 1.5 s
+of race start; 0.2 s zero-angle calibration). Training (`mode: 'training'`) runs
+solo on Meadow at 80 g (`skipIntro: true`), hides place/lap/results HUD, pins item
+boxes to `'plane'` with 0.5 s roulette, and steps through Steer → Drift (K2 or 3rd
+K1 mercy) → Item (fwd + swipe back) → Brake/Reverse (world `DUR` strip) → Ready
+card; replayable from Mode and Controls.
 
 ### 10.5 Scenery (TRACKS agent)
 Themes in `src/scenery/themes/<id>.js`, imported statically by `scenery.js`.

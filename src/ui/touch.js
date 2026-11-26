@@ -423,17 +423,47 @@ export function createTouch(ctx) {
 
   // ------------------------------------------------------------- optional tilt steering
   let tiltListening = false;
+  let calActive = false;
+  let calElapsed = 0;
+  let calSum = 0;
+  let calCount = 0;
+  let tiltZero = 0;
+  let sawOrientation = false;
+  let noSensorTimer = 0;
+  let fallbackFired = false;
+
+  function resetTiltState() {
+    calActive = true;
+    calElapsed = 0;
+    calSum = 0;
+    calCount = 0;
+    tiltZero = 0;
+    sawOrientation = false;
+    noSensorTimer = 0;
+    fallbackFired = false;
+  }
+
   function onOrientation(e) {
     if (!active || !isTilt()) return;
+    if (e.beta == null && e.gamma == null) return;
     const raw = (typeof screen !== 'undefined' && screen.orientation && typeof screen.orientation.angle === 'number')
       ? screen.orientation.angle
       : (typeof window.orientation === 'number' ? window.orientation : 0);
     const angle = ((raw % 360) + 360) % 360;
-    let deg = 0;
-    if (angle === 90) deg = e.beta ?? 0;
-    else if (angle === 270) deg = -(e.beta ?? 0);
-    else if (angle === 180) deg = -(e.gamma ?? 0);
-    else deg = e.gamma ?? 0;
+    let rawDeg = 0;
+    if (angle === 90) rawDeg = e.beta ?? 0;
+    else if (angle === 270) rawDeg = -(e.beta ?? 0);
+    else if (angle === 180) rawDeg = -(e.gamma ?? 0);
+    else rawDeg = e.gamma ?? 0;
+    if (!Number.isFinite(rawDeg)) return;
+    sawOrientation = true;
+    noSensorTimer = 0;
+    if (calActive) {
+      calSum += rawDeg;
+      calCount++;
+    }
+    const zero = calActive && calCount > 0 ? calSum / calCount : tiltZero;
+    const deg = rawDeg - zero;
     const abs = Math.abs(deg);
     const v = abs <= TILT_DEAD ? 0 : Math.sign(deg) * Math.min(1, (abs - TILT_DEAD) / (TILT_RANGE - TILT_DEAD));
     state.steer = Math.max(-1, Math.min(1, v));
@@ -481,6 +511,23 @@ export function createTouch(ctx) {
 
   function update(dt) {
     if (!active) return;
+    if (game.touch && isTilt() && !game.paused) {
+      if (calActive && calCount > 0) {
+        calElapsed += dt;
+        if (calElapsed >= 0.2) {
+          tiltZero = calSum / calCount;
+          calActive = false;
+        }
+      }
+      if (!sawOrientation && !fallbackFired && game.phase === 'race') {
+        noSensorTimer += dt;
+        if (noSensorTimer >= 1.5) {
+          fallbackFired = true;
+          ctx.api('setSetting', 'steerMode', 'touch');
+          ctx.toast?.(t('tutorial.toast.sensorOff'));
+        }
+      }
+    }
     let dirty = false;
     if (rightMode === 'throttle' && game.phase !== 'countdown' && state.throttle !== 0) {
       state.throttle = 0;
@@ -501,14 +548,18 @@ export function createTouch(ctx) {
     if (driftIds.size > 0) updateSparkRing();
   }
 
+  let wasTiltMode = isTilt();
   function refresh() {
-    if (!isTilt() && tiltBrakeHeld) {
+    const nowTilt = isTilt();
+    if (nowTilt && !wasTiltMode) resetTiltState();
+    wasTiltMode = nowTilt;
+    if (!nowTilt && tiltBrakeHeld) {
       tiltBrakeIds.clear();
       tiltBrakeHeld = false;
       syncBrake();
       write();
     }
-    if (isTilt() && steerId !== null) {
+    if (nowTilt && steerId !== null) {
       steerId = null;
       protractor.hidden = true;
     }
@@ -522,6 +573,9 @@ export function createTouch(ctx) {
     bindSlot,
     refresh,
     update,
+    onRaceSetup() { resetTiltState(); },
+    tiltStatus() { return { isTilt: isTilt(), sawOrientation, fallbackFired, noSensorTimer }; },
+    isProtractorVisible() { return !protractor.hidden; },
     setActive(on) {
       if (on === active) return;
       active = on;

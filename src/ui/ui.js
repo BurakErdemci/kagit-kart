@@ -10,6 +10,7 @@ import { createHUD } from './hud.js';
 import { createPause, createResults, createPodium } from './panels.js';
 import { createTouch } from './touch.js';
 import { createHints } from './hints.js';
+import { createTutorial } from './tutorial.js';
 import { t, lang } from '../i18n/i18n.js';
 
 const GLYPHS = {
@@ -87,10 +88,22 @@ export function createUI(game) {
   const hud = createHUD(ctx);
   const touch = createTouch(ctx);
   const hints = createHints(ctx);
+  const tutorial = createTutorial(ctx, { touch, root });
   const menus = createMenus(ctx);
   const pause = createPause(ctx);
   const results = createResults(ctx);
   const podium = createPodium(ctx);
+
+  let toastEl = null;
+  let toastTimer = 0;
+  ctx.toast = (msg) => {
+    if (!msg) return;
+    if (toastEl) toastEl.remove();
+    toastEl = h('div', { class: 'kk-toast kk-pop', role: 'status' },
+      h('div', { class: 'kk-paper kk-dk4' }, h('i', { class: 'kk-toast-dot' }), msg));
+    hints.sysEl.appendChild(toastEl);
+    toastTimer = 3.2;
+  };
   const hudLayer = h('div', { class: 'kk-layer' }, hud.el);
   const introLayer = h('div', { class: 'kk-layer' });
   // Settings → "FPS göster": a quiet counter, measured on wall time so it also reads while paused.
@@ -104,7 +117,7 @@ export function createUI(game) {
   const canSound = !!(window.AudioContext || window.webkitAudioContext);
   let lockedFor = 0;
   // Hints sit under the HUD: a threat marker or a banner must never hide behind a teaching note.
-  root.append(hud.inkEl, hints.el, hudLayer, touch.el, menus.layer, introLayer, results.el, podium.el, menus.coverWrap, hints.sysEl, pause.el, fpsEl, soundEl);
+  root.append(hud.inkEl, hints.el, hudLayer, touch.el, tutorial.el, menus.layer, introLayer, results.el, podium.el, menus.coverWrap, hints.sysEl, pause.el, fpsEl, soundEl);
   touch.bindSlot(hud.slot);
   hudLayer.hidden = true;
   pause.el.hidden = true;
@@ -122,8 +135,10 @@ export function createUI(game) {
     prevStandings = st && Object.values(st).some((v) => v > 0) ? { ...st } : null;
     hud.bind(p || {});
     hints.bind({ track: p?.track || game.track, def: p?.def || game.trackDef });
+    touch.onRaceSetup();
+    tutorial.bind();
   });
-  on('raceTeardown', () => { hud.unbind(); hints.unbind(); intro = null; introLayer.replaceChildren(); });
+  on('raceTeardown', () => { hud.unbind(); hints.unbind(); tutorial.unbind(); intro = null; introLayer.replaceChildren(); });
   on('countdown', (p) => { hud.onCountdown(p); hints.onCountdown(p); });
   on('lap', (p) => hud.onLap(p));
   on('finalLap', (p) => hud.onFinalLap(p));
@@ -135,9 +150,12 @@ export function createUI(game) {
   on('threat', (p) => hud.onThreat(p));
   on('boost', (p) => hud.onBoost(p));
   on('hit', (p) => hud.onHit(p));
-  on('drift', (p) => hints.onDrift(p));
-  on('itemGet', (p) => hints.onItemGet(p));
-  on('settings', () => { menus.refresh(); pause.refresh(); touch.refresh(); });
+  on('drift', (p) => { hints.onDrift(p); tutorial.onDrift(p); });
+  on('hop', (p) => tutorial.onHop(p));
+  on('itemGet', (p) => { hints.onItemGet(p); tutorial.onItemGet(p); });
+  on('itemBox', (p) => tutorial.onItemBox(p));
+  on('itemUse', (p) => tutorial.onItemUse(p));
+  on('settings', () => { menus.refresh(); pause.refresh(); touch.refresh(); tutorial.refresh(); });
 
   // ------------------------------------------------------------- view state, derived from game state every frame
   let view = 'none';
@@ -220,7 +238,7 @@ export function createUI(game) {
       if (paused) pause.open(); else pause.close();
     }
 
-    const touchRace = !!game.touch && view === 'race' && !paused;
+    const touchRace = !!game.touch && view === 'race' && !paused && !tutorial.blockingTouch();
     if (touchRace !== lastTouchRace) {
       lastTouchRace = touchRace;
       touch.setActive(touchRace);
@@ -237,7 +255,12 @@ export function createUI(game) {
 
     if (view === 'race') hud.update(frameDt);
     if (touchRace) touch.update(frameDt);
+    tutorial.update(frameDt, view);
     hints.update(frameDt, view);
+    if (toastTimer > 0) {
+      toastTimer -= Math.min(frameDt, 0.1);
+      if (toastTimer <= 0 && toastEl) { toastEl.remove(); toastEl = null; }
+    }
 
     // Locked means: a pad player has no gesture yet, or a gesture created the context but it did not
     // start. A keyboard/mouse/touch player always gestures on the title, so a missing context there
@@ -272,7 +295,9 @@ export function createUI(game) {
     results.dispose();
     podium.dispose();
     touch.dispose();
+    tutorial.dispose();
     hints.dispose();
+    if (toastEl) { toastEl.remove(); toastEl = null; }
     root.remove();
     style.remove();
   }

@@ -276,6 +276,19 @@ function checkLeaks() {
 function normalizeOpts(opts = {}) {
   const sel = game.selection;
   const mode = opts.mode || sel.mode || 'single';
+  if (mode === 'training') {
+    return {
+      mode: 'training',
+      track: 'meadow',
+      cls: '80',
+      character: ROSTER.some((c) => c.id === opts.character) ? opts.character : 'tilki',
+      laps: opts.laps ?? 99,
+      seed: opts.seed ?? ((Math.random() * 2 ** 32) >>> 0),
+      autopilot: !!opts.autopilot,
+      cpuCount: 0,
+      skipIntro: true,
+    };
+  }
   let track = opts.track || sel.trackId || CUP[0];
   if (!TRACKS[track]) track = CUP[0];
   const cls = String(opts.cls || sel.cls || '120');
@@ -335,7 +348,7 @@ async function setupRace(o, token) {
 
   game.mode = o.mode;
   game.cls = o.cls;
-  game.selection = { ...game.selection, characterId: o.character, trackId: o.track, cls: o.cls, mode: o.mode };
+  if (o.mode !== 'training') game.selection = { ...game.selection, characterId: o.character, trackId: o.track, cls: o.cls, mode: o.mode };
   game.rng = createRng(o.seed);
   game.rng.ai = game.rng.fork('ai');
   game.rng.items = game.rng.fork('items');
@@ -431,11 +444,18 @@ async function setupRace(o, token) {
     if (token !== raceToken) return;
   }
   game.cameraRig.snap();
-  setPhase('countdown');
-  // A blur, hide or context loss during setup or the intro had no race to pause yet.
-  if (awayDuringSetup || lostDuringSetup || document.hidden || game.contextLost) setPaused(true);
-  awayDuringSetup = lostDuringSetup = false;
-  events.emit('countdown', { n: 3 });
+  if (o.mode === 'training') {
+    setPhase('race');
+    if (awayDuringSetup || lostDuringSetup || document.hidden || game.contextLost) setPaused(true);
+    awayDuringSetup = lostDuringSetup = false;
+    events.emit('raceStart', {});
+  } else {
+    setPhase('countdown');
+    // A blur, hide or context loss during setup or the intro had no race to pause yet.
+    if (awayDuringSetup || lostDuringSetup || document.hidden || game.contextLost) setPaused(true);
+    awayDuringSetup = lostDuringSetup = false;
+    events.emit('countdown', { n: 3 });
+  }
 }
 
 function ttKey(o) {

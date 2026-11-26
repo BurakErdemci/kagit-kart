@@ -15,19 +15,20 @@ export function createRace(game, { laps, mode, ghostPlayer = null, ghostRecorder
   const stepsPerCount = Math.round(R.countdownStep / STEP);
   const PACE_N = Math.round(R.paceWindow / 0.5) + 1; // samples kept for the finish estimate
 
+  const training = mode === 'training';
   const race = {
     laps,
     mode,
-    state: 'countdown',
-    countdown: 3,
+    state: training ? 'running' : 'countdown',
+    countdown: training ? 0 : 3,
     finishOrder: [],
     results: null,
     bestLapTime: null,
     waitLeft: R.finishWait,
     startGrade: null,
     // extras
-    timeToGo: 3 * stepsPerCount * STEP,
-    stepsToGo: 3 * stepsPerCount,
+    timeToGo: training ? 0 : 3 * stepsPerCount * STEP,
+    stepsToGo: training ? 0 : 3 * stepsPerCount,
     placeChanges: 0,
     trackLength: L,
     update,
@@ -49,15 +50,15 @@ export function createRace(game, { laps, mode, ghostPlayer = null, ghostRecorder
       paceHead: 0,
       paceNext: 0,
     });
-    k.lap = 0;
-    k.crossLap = 0;
+    k.lap = training ? 1 : 0;
+    k.crossLap = training ? 1 : 0;
     k.progress = relDist(k) - L;
     k.maxProgress = k.progress;
     k.lapTimes = [];
     k.bestLap = null;
     k.finished = false;
     k.finishTime = null;
-    k.pinned = true;
+    k.pinned = !training;
   }
 
   function relDist(k) {
@@ -180,12 +181,12 @@ export function createRace(game, { laps, mode, ghostPlayer = null, ghostRecorder
     k.lap++;
     k.lapStartTime = now;
     p.nextCp = 0;
-    if (k.lap > race.laps) {
+    if (!training && k.lap > race.laps) {
       finishKart(k, now, false);
       return;
     }
-    if (k.lap >= 2) game.events.emit('lap', { kart: k, lap: k.lap, lapTime: k.lapTimes[k.lapTimes.length - 1] });
-    if (k.lap === race.laps && race.laps > 1) game.events.emit('finalLap', { kart: k });
+    if (!training && k.lap >= 2) game.events.emit('lap', { kart: k, lap: k.lap, lapTime: k.lapTimes[k.lapTimes.length - 1] });
+    if (!training && k.lap === race.laps && race.laps > 1) game.events.emit('finalLap', { kart: k });
   }
 
   function finishKart(k, time, estimated) {

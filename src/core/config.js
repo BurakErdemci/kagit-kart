@@ -257,11 +257,12 @@ export const config = {
     cameraShake: true,
     quality: 'auto',
     touchControls: 'auto',
-    steerMode: 'touch',
+    steerMode: 'tilt',
     autoAccelerate: false,
     showFps: false,
     lang: 'auto',
     seenTutorial: false,
+    seenTutorialChoice: false,
     muted: false,
   },
 };

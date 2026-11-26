@@ -522,10 +522,14 @@ try {
     await shot('title');
     await page.touchscreen.tap(422, 300);
     await sleep(1400);
+    if (await ev(() => window.__kk.game.menuScreen === 'tutorialChoice')) {
+      await tap('.kk-tut-choice-skip', 900);
+    }
     check('touch: tap opens the book', await ev(() => window.__kk.game.menuScreen === 'mode'));
     await shot('mode');
     check('touch: no key prompts on a touch device', await ev(() => getComputedStyle(document.querySelector('.kk-prompts')).display === 'none'));
     await tap('.kk-minibtn >> nth=0');
+    await tap('.kk-srow[data-key="steerMode"] .kk-opt[data-value="touch"]', 300);
     await shot('settings');
     await tap('.kk-back');
     await tap('.kk-minibtn >> nth=1');
@@ -663,6 +667,11 @@ try {
       getComputedStyle(document.querySelector('.kk-coverwrap')).visibility === 'hidden' && [...document.querySelectorAll('.kk-pop')].every((e) => e.getAnimations().length === 0)));
     await ev(() => window.__kk.game.api.setSetting('reducedMotion', 'auto'));
     await sleep(1100);
+    if (await ev(() => window.__kk.game.menuScreen === 'tutorialChoice')) {
+      const box = await page.locator('.kk-tut-choice-skip').first().boundingBox();
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await sleep(700);
+    }
     await shot('mode');
     await ev(() => window.__kk.startRace({ skipIntro: true, autopilot: true }));
     await wait(() => window.__kk.game.phase === 'race', null, 20000);

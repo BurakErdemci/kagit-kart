@@ -190,7 +190,12 @@ export function createControlsForm(ctx, { onBack }) {
     tabs.forEach((t) => t.el.classList.toggle('is-on', t.id === device));
     clear(rowsEl);
     for (const r of controlRows(device)) rowsEl.appendChild(r);
+    rowsEl.appendChild(replayRow);
   }
+
+  const replayBtn = h('button', { class: 'kk-opt kk-ctl-train' }, t('ctl.replayTraining'));
+  const replayRow = h('div', { class: 'kk-crow' }, h('span', null, t('ctl.training')), h('div', null, replayBtn));
+  const startTraining = () => ctx.api('startRace', { mode: 'training', track: 'meadow', cls: '80', cpuCount: 0, character: 'tilki', skipIntro: true, laps: 99 });
 
   const pick = (i) => { device = tabs[i].id; render(); };
   const items = tabs.map((t, i) => ({
@@ -198,6 +203,7 @@ export function createControlsForm(ctx, { onBack }) {
     confirm: () => pick(i),
     onFocus: () => pick(i),
   }));
+  items.push({ el: replayBtn, confirm: startTraining });
   render();
   focus.set(items, Math.max(0, DEVICES.findIndex(([id]) => id === device)));
   return { el, focus, dispose: () => focus.release() };

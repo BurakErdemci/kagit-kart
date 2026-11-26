@@ -232,3 +232,34 @@ export const SPEAKER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.
 export const PAUSE_GLYPH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="${INK}"/></svg>`;
 
 export const LOOK_EYE = `<svg viewBox="0 0 32 24" aria-hidden="true"><g transform="translate(1 1)"><path d="M3 12Q16 2 29 12Q16 22 3 12Z" fill="#faf4e4"/><circle cx="16" cy="12" r="4.2" fill="#5f7fa3"/></g><g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12Q16 2 29 12Q16 22 3 12Z"/><circle cx="16" cy="12" r="4.2"/><circle cx="16" cy="12" r="1.4" fill="${INK}" stroke="none"/></g></svg>`;
+
+export const TRAINING_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L19 19H5Z" fill="#f2c14e"/><path d="M9.5 11.5h5M8 15h8"/><path d="M3 19h18"/></g></svg>`;
+
+export const CHOICE_TILT_ART = `<svg viewBox="0 0 140 84" aria-hidden="true">
+  <g transform="rotate(-8 70 44)">
+    <rect x="34" y="20" width="72" height="44" rx="7" fill="#2e4f58" stroke="${INK}" stroke-width="2.8"/>
+    <rect x="42" y="25" width="56" height="34" rx="3" fill="#faf4e4" stroke="${INK}" stroke-width="2"/>
+    <circle cx="38" cy="42" r="1.8" fill="#faf4e4"/>
+    <path d="M62 49l2-10h12l2 10z" fill="#d9483b" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="70" cy="36" r="3" fill="#f2c14e" stroke="${INK}" stroke-width="1.4"/>
+  </g>
+  <path d="M22 52a26 26 0 0 1 6-30" fill="none" stroke="#f2c14e" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M22 52a26 26 0 0 1 6-30" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M21 20l8 1-2 8" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M112 22a26 26 0 0 1 6 30" fill="none" stroke="#d9483b" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M112 22a26 26 0 0 1 6 30" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M111 49l7 4 4-7" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+export const CHOICE_TOUCH_ART = `<svg viewBox="0 0 140 84" aria-hidden="true">
+  <rect x="24" y="14" width="92" height="56" rx="7" fill="#faf4e4" stroke="${INK}" stroke-width="2.8"/>
+  <path d="M31 14H70V70H31A7 7 0 0 1 24 63V21A7 7 0 0 1 31 14Z" fill="#dceaf5" stroke="none"/>
+  <line x1="70" y1="15" x2="70" y2="69" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".5"/>
+  <path d="M31 51a22 22 0 0 1 32 0" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+  <path d="M31 51a22 22 0 0 1 18-10" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="57" cy="49" r="7.5" fill="#faf4e4" stroke="${INK}" stroke-width="2"/>
+  <path d="M55 46l5 3-5 3z" fill="${INK}"/>
+  <circle cx="93" cy="42" r="11" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="3 3"/>
+  <path d="M88 46q3-8 10-7" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M95 36l4 3-3 4" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;

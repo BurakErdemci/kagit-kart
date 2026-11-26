@@ -97,6 +97,7 @@ export function createItems(game) {
   const classTop = game.config.classes[game.cls]?.top ?? 25;
   const L = track.length;
   const tt = game.mode === 'tt';
+  const training = game.mode === 'training';
   const qi = track.createQueryInfo();
 
   const boxes = [];
@@ -145,6 +146,39 @@ export function createItems(game) {
         });
       }
     }
+    if (training) {
+      // Pre-allocate 3 extra boxes inside the fixed InstancedMesh count so Step 3 can spawn a fallback row.
+      track.pointAt(0, 0, _pt);
+      const hiddenPos = _pt.pos.clone();
+      hiddenPos.y = (track.pageY ?? 0) - 50;
+      for (let j = 0; j < 3; j++) {
+        boxes.push({
+          pos: hiddenPos.clone(), active: false, isExtra: true,
+          index: boxes.length, row: -1, slot: j, takenAt: -1e9, takenBy: null,
+          up: new THREE.Vector3(0, 1, 0), heading: 0,
+        });
+      }
+    }
+  }
+
+  function spawnTrainingBoxes(t) {
+    if (!training) return;
+    const extras = boxes.filter((b) => b.isExtra);
+    if (!extras.length) return;
+    track.sampleAt(t, _row);
+    const span = Math.min(4.5, _row.halfWidth * 0.55);
+    const lats = extras.length === 3 ? [-span, 0, span] : [0];
+    for (let j = 0; j < extras.length; j++) {
+      const b = extras[j];
+      track.pointAt(t, lats[j] ?? 0, _pt);
+      track.query(_pt.pos, _pt.index, qi);
+      b.pos.copy(_pt.pos);
+      b.up.copy(qi.up);
+      b.heading = _pt.heading;
+      b.active = true;
+      b.takenAt = -99;
+      b.takenBy = null;
+    }
   }
 
   // --------------------------------------------------------------------------------------------
@@ -188,7 +222,7 @@ export function createItems(game) {
   }
 
   function grant(k) {
-    const item = pickFromRow(ODDS[rowFor(k)], rng.next(), scissorsAvailable());
+    const item = training ? 'plane' : pickFromRow(ODDS[rowFor(k)], rng.next(), scissorsAvailable());
     k.item = item;
     k.itemCount = item === 'rocket3' ? 3 : 1;
     events.emit('itemGet', { kart: k, item });
@@ -688,8 +722,9 @@ export function createItems(game) {
       events.emit('itemBox', { kart: k, pos: b.pos });
       // The box breaks either way; only an empty slot starts the roulette.
       if (!k.item && !(k.roulette > 0) && !k.itemHeld) {
-        k.roulette = TUNE.roulette;
-        k.rouletteDuration = TUNE.roulette;
+        const rou = training ? 0.5 : TUNE.roulette;
+        k.roulette = rou;
+        k.rouletteDuration = rou;
       }
     }
   }
@@ -748,7 +783,7 @@ export function createItems(game) {
     }
     for (let i = 0; i < boxes.length; i++) {
       const b = boxes[i];
-      if (!b.active && now - b.takenAt >= TUNE.boxRespawn) { b.active = true; b.takenBy = null; }
+      if (!b.active && !b.isExtra && now - b.takenAt >= TUNE.boxRespawn) { b.active = true; b.takenBy = null; }
     }
     for (let i = 0; i < karts.length; i++) {
       const k = karts[i];
@@ -810,6 +845,7 @@ export function createItems(game) {
     // extras for tests / debugging
     rowFor,
     scissorsAvailable,
+    spawnTrainingBoxes,
     visuals: () => visuals,
   };
 }

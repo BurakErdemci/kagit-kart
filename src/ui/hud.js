@@ -425,14 +425,22 @@ export function createHUD(ctx) {
 
   const isMe = (k) => !!k && k === game.player;
 
+  function syncTrainingMode() {
+    const tr = game.mode === 'training';
+    place.hidden = tr;
+    panel.hidden = tr;
+  }
+
   return {
     el, inkEl, reset, slot,
     dispose() { reset(); clock.dispose(); },
 
-    bind({ track, karts }) { reset(); buildMap(track || game.track, karts || game.karts); },
+    bind({ track, karts }) { reset(); buildMap(track || game.track, karts || game.karts); syncTrainingMode(); },
     // Race over: nothing of it stays in the DOM (the UI returns to exactly its pre-race size).
     unbind() {
       reset();
+      place.hidden = false;
+      panel.hidden = false;
       while (mapSvg.firstChild) mapSvg.removeChild(mapSvg.firstChild);
       mapT = null;
       setLt(lapLt, '');
@@ -442,8 +450,8 @@ export function createHUD(ctx) {
     },
 
     onCountdown({ n }) { countdown(n); },
-    onLap({ kart, lap }) { if (isMe(kart)) flip(lap); },
-    onFinalLap({ kart }) { if (isMe(kart)) banner(t('hud.finalLap')); },
+    onLap({ kart, lap }) { if (game.mode !== 'training' && isMe(kart)) flip(lap); },
+    onFinalLap({ kart }) { if (game.mode !== 'training' && isMe(kart)) banner(t('hud.finalLap')); },
     onWrongWay({ kart, on }) { if (isMe(kart)) wrongWay(!!on); },
     onFinish({ kart, place: pl }) { if (isMe(kart)) { wrongWay(false); finish(pl || kart.place); } },
     onInked({ kart, duration }) { if (isMe(kart)) splat(duration); },

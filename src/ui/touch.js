@@ -487,6 +487,22 @@ export function createTouch(ctx) {
     write();
   }
 
+  // iOS only delivers orientation events after requestPermission() inside a gesture, once per launch
+  // (the Capacitor shell grants it without a prompt). Asking only when the setting was picked meant a
+  // relaunch got no events and the no-sensor fallback switched the saved setting to touch (owner, 26 Nov 2026).
+  let motionAsked = false;
+  function askMotion() {
+    if (motionAsked || !isTilt() || typeof DeviceOrientationEvent === 'undefined'
+      || typeof DeviceOrientationEvent.requestPermission !== 'function') return;
+    motionAsked = true;
+    noSensorTimer = 0;
+    try {
+      const req = DeviceOrientationEvent.requestPermission();
+      if (req && typeof req.catch === 'function') req.catch(() => {});
+    } catch { /* fallback toast handles a missing sensor */ }
+  }
+  listen(document, 'pointerdown', askMotion, { capture: true, passive: true });
+
   function syncTiltListener() {
     const want = active && isTilt();
     if (want === tiltListening) return;

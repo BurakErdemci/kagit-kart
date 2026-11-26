@@ -90,15 +90,29 @@ export function createAudio(game) {
   // After backgrounding or the lock screen iOS leaves the context 'interrupted' (not 'suspended') and
   // may drop the session type, so the game came back silent (owner's iPhone, 26 Nov 2026). Retry on
   // return and on every later touch until it runs again; resume() needs a gesture on some iOS builds.
+  // Retrying only when not 'running' was not enough: after the lock screen the context can report
+  // 'running' yet stay silent, so the first touch after a return always cycles it and restarts a buffer
+  // inside the gesture.
+  let kick = false;
   function revive() {
-    if (!ctx || ctx.state === 'closed' || ctx.state === 'running') return;
+    if (!ctx || ctx.state === 'closed') return;
+    if (ctx.state === 'running' && !kick) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }
-    ctx.resume().catch(() => {});
+    const wasKick = kick;
+    kick = false;
+    const p = (wasKick && ctx.state === 'running') ? ctx.suspend().then(() => ctx.resume()) : ctx.resume();
+    p.catch(() => {});
+    try {
+      const s = ctx.createBufferSource();
+      s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      s.connect(ctx.destination);
+      s.start(0);
+    } catch (e) { /* ignore */ }
   }
   function onVisibility() {
     if (!ctx || ctx.state === 'closed') return;
-    if (document.hidden) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
-    else revive();
+    if (document.hidden) { kick = true; if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
+    else if (ctx.state !== 'running') ctx.resume().catch(() => {}); // the kick waits for a touch
   }
   document.addEventListener('visibilitychange', onVisibility);
   document.addEventListener('pointerdown', revive, { capture: true, passive: true });

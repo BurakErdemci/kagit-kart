@@ -61,6 +61,9 @@ export function createAudio(game) {
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return false;
+        // WebKit's default session is 'ambient', which the ring/silent switch mutes: the app was
+        // silent on a phone in silent mode while other apps played (owner, 26 Nov 2026).
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }
         const t0 = performance.now();
         ctx = new AC({ latencyHint: 'interactive' });
         st.ctxMs = performance.now() - t0;

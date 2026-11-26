@@ -8,8 +8,8 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const DRIFT_ART = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#2d2a32" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 33q10-21 30-18"/><path d="M31 9l8 6-7 8"/></g></svg>';
 const STEER_DEAD = 6;
 const STEER_RANGE = 60;
-const TILT_DEAD = 3;
-const TILT_RANGE = 25;
+const TILT_DEAD = 1.5;
+const TILT_RANGE = 13;
 const SWIPE_BACK_PX = 28;
 const PROTRACTOR_MAX_ANG = (62 * Math.PI) / 180;
 const PROTRACTOR_R = 62;
@@ -446,15 +446,19 @@ export function createTouch(ctx) {
   function onOrientation(e) {
     if (!active || !isTilt()) return;
     if (e.beta == null && e.gamma == null) return;
+    // Steer from how far the screen's long axis dips, read off the gravity direction (sin(beta)
+    // in device-y), not from raw beta: held near upright in landscape, iOS flips beta by 180 deg
+    // across vertical, so the 0.2 s calibration averaged ~90 and every lean read as one way
+    // (owner's iPhone 16e, 26 Nov 2026). Which landscape side is up comes from the screen angle,
+    // or from which short edge is low when the angle is not reported.
     const raw = (typeof screen !== 'undefined' && screen.orientation && typeof screen.orientation.angle === 'number')
       ? screen.orientation.angle
       : (typeof window.orientation === 'number' ? window.orientation : 0);
     const angle = ((raw % 360) + 360) % 360;
-    let rawDeg = 0;
-    if (angle === 90) rawDeg = e.beta ?? 0;
-    else if (angle === 270) rawDeg = -(e.beta ?? 0);
-    else if (angle === 180) rawDeg = -(e.gamma ?? 0);
-    else rawDeg = e.gamma ?? 0;
+    const b = (e.beta ?? 0) * Math.PI / 180, g = (e.gamma ?? 0) * Math.PI / 180;
+    const upY = Math.sin(b), upX = -Math.sin(g) * Math.cos(b);
+    const side = angle === 90 ? 1 : angle === 270 ? -1 : (upX <= 0 ? 1 : -1);
+    const rawDeg = side * Math.asin(Math.max(-1, Math.min(1, upY))) * 180 / Math.PI;
     if (!Number.isFinite(rawDeg)) return;
     sawOrientation = true;
     noSensorTimer = 0;

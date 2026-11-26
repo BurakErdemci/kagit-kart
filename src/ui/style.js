@@ -570,7 +570,8 @@ ${dkFine}
 }
 
 /* ---------------------------------------------------------------- training & steering choice */
-.kk-toast{position:absolute; left:50%; bottom:calc(1.6em + var(--sab)); translate:-50% 0; z-index:40; pointer-events:none}
+/* top centre, under the pause/eye chips: at the bottom it sat on the one-time race hints and both became unreadable */
+.kk-toast{position:absolute; left:50%; top:calc(3.6em + var(--sat)); translate:-50% 0; z-index:40; pointer-events:none}
 .kk-toast .kk-paper{padding:.48em 1.1em; font:800 .95em var(--fb); color:var(--ink); display:flex; gap:.5em; align-items:center;
   box-shadow:.16em .2em 0 rgba(45,42,50,.85); white-space:nowrap}
 .kk-toast-dot{width:.6em; height:.6em; border-radius:50%; background:var(--mustard); border:1.5px solid var(--ink); flex:none}

@@ -427,6 +427,7 @@ ${dkFine}
 .kk-tbtn.is-down, .kk-tchip.is-down{transform:translate(1px, 1.5px); box-shadow:.5px .5px 0 rgba(45,42,50,.82); background:var(--mustard)}
 .kk-tbrake{right:calc(87px + var(--sar)); bottom:calc(9px + var(--sab)); min-width:48px; height:24px; padding:0 8px; border-radius:12px;
   font:800 9px/1 var(--fb); letter-spacing:.06em}
+.kk-touch-tilt .kk-tbrake{right:auto; left:calc(17px + var(--sal))}
 .kk-top-util{position:absolute; left:50%; top:calc(7px + var(--sat)); transform:translateX(-50%); display:flex; gap:6px; align-items:center; pointer-events:none; z-index:3}
 .kk-tchip{height:27px; min-width:30px; padding:0 7px; border-radius:5px; background:rgba(250,244,228,.82); border:1.6px solid var(--ink);
   box-shadow:1.5px 2px 0 rgba(45,42,50,.82); display:inline-flex; align-items:center; justify-content:center; color:var(--ink);

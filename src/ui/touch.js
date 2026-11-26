@@ -567,6 +567,8 @@ export function createTouch(ctx) {
       steerId = null;
       protractor.hidden = true;
     }
+    // Tilt mode brakes on the left half, so the pill sits there too: bottom right it read as the drift button.
+    el.classList.toggle('kk-touch-tilt', nowTilt);
     syncTiltListener();
     syncMarks();
   }

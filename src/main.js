@@ -38,6 +38,7 @@ const SETTING_CHOICES = {
   quality: ['auto', ...QUALITY_LEVELS],
   reducedMotion: ['auto', 'on', 'off'],
   touchControls: ['auto', 'on', 'off'],
+  steerMode: ['touch', 'tilt'],
   lang: ['auto', 'tr', 'en'],
 };
 

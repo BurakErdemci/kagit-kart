@@ -30,10 +30,11 @@ export function createHUD(ctx) {
   const itemIcon = h('div', { class: 'kk-held-icon' });
   const count = h('div', { class: 'kk-count' });
   const itemName = h('div', { class: 'kk-slot-name' });
+  const swipeCue = h('span', { class: 'kk-swipe-cue' }, t('touch.swipeBack'));
   const slot = h('div', { class: 'kk-slot' },
     h('div', { class: 'kk-paper kk-dk3' }),
     h('div', { class: 'kk-window' }, reel, itemIcon),
-    count, itemName);
+    count, itemName, swipeCue);
   reel.style.display = 'none';
   let spinning = false;
   let reelPos = 0;
@@ -83,6 +84,7 @@ export function createHUD(ctx) {
     } else if ((p.item || null) !== shownItem) {
       showItem(p.item || null, false);
     }
+    slot.classList.toggle('is-spinning', spinning);
     const n = p.item === 'rocket3' || (p.itemCount || 0) > 1 ? (p.itemCount || 0) : 0;
     if (n !== shownCount) {
       shownCount = n;
@@ -149,6 +151,7 @@ export function createHUD(ctx) {
     const ink = '#3b3742';
     // an opaque printed card: the road is a flat kraft plate, the key line printed a little off it
     mapSvg.append(
+      s('path', { d, class: 'kk-map-halo', fill: 'none', stroke: 'rgba(250,244,228,.88)', 'stroke-width': Math.max(5, hw * 3.2 * sc).toFixed(2), 'stroke-linejoin': 'round' }),
       s('path', { d, fill: 'none', stroke: '#d9c59a', 'stroke-width': Math.max(2.5, hw * 2 * sc).toFixed(2), 'stroke-linejoin': 'round', transform: 'translate(-.5 .6)' }),
       s('path', { d, fill: 'none', stroke: ink, 'stroke-width': '1.3', 'stroke-linejoin': 'round', 'stroke-opacity': '.9' }),
       s('path', { d, fill: 'none', stroke: ink, 'stroke-width': '.7', 'stroke-opacity': '.4', transform: 'translate(.9 -.6)' }));
@@ -414,6 +417,7 @@ export function createHUD(ctx) {
     shownCount = -1;
     shownHeld = null;
     spinning = false;
+    slot.classList.remove('is-spinning', 'has-item', 'is-held', 'is-thud');
     reel.style.display = 'none';
     shownLap = '';
     shownPlace = 0;

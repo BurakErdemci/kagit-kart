@@ -16,6 +16,7 @@ export const SETTING_ROWS = [
   { key: 'reducedMotion', label: t('set.reducedMotion'), options: [['auto', t('set.system')], ['on', t('set.on')], ['off', t('set.off')]] },
   { key: 'cameraShake', label: t('set.cameraShake'), options: ON_OFF },
   { key: 'touchControls', label: t('set.touchControls'), options: AUTO_ON_OFF },
+  { key: 'steerMode', touchOnly: true, label: t('set.steerMode'), options: [['touch', t('set.steerMode.touch')], ['tilt', t('set.steerMode.tilt')]] },
   { key: 'autoAccelerate', label: t('set.autoAccelerate'), options: ON_OFF },
   { key: 'showFps', label: t('set.showFps'), options: ON_OFF },
   // Changing it reloads the page, so it is offered on the title menus only (never mid-race).
@@ -34,6 +35,29 @@ export function createSettingsForm(ctx, { onBack, pause = false }) {
   function setValue(row, v) {
     if (row.type === 'mute') {
       if (!!value('muted') !== v) ctx.api('toggleMute');
+    } else if (row.key === 'steerMode' && v === 'tilt') {
+      if (typeof DeviceOrientationEvent === 'undefined') {
+        ctx.api('setSetting', 'steerMode', 'touch');
+      } else if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const req = DeviceOrientationEvent.requestPermission();
+          if (req && typeof req.then === 'function') {
+            req.then((res) => {
+              ctx.api('setSetting', 'steerMode', res === 'granted' ? 'tilt' : 'touch');
+              refresh();
+            }).catch(() => {
+              ctx.api('setSetting', 'steerMode', 'touch');
+              refresh();
+            });
+            return;
+          }
+          ctx.api('setSetting', 'steerMode', req === 'granted' ? 'tilt' : 'touch');
+        } catch {
+          ctx.api('setSetting', 'steerMode', 'touch');
+        }
+      } else {
+        ctx.api('setSetting', 'steerMode', 'tilt');
+      }
     } else {
       ctx.api('setSetting', row.key, v);
       if (row.key === 'lang') reloadForLanguage();
@@ -48,7 +72,7 @@ export function createSettingsForm(ctx, { onBack, pause = false }) {
     if (url.searchParams.has('lang')) { url.searchParams.delete('lang'); location.replace(url.href); } else location.reload();
   }
 
-  const items = SETTING_ROWS.filter((row) => !(pause && row.menuOnly)).map((row) => {
+  const items = SETTING_ROWS.filter((row) => !(pause && row.menuOnly) && !(row.touchOnly && !game.touch)).map((row) => {
     const el = h('div', { class: 'kk-srow', 'data-key': row.key }, h('span', null, row.label));
     let item;
     if (row.type === 'range') {
@@ -123,10 +147,11 @@ const CONTROLS = {
   ],
   touch: [
     ['steer', [t('ctl.touchSteer')]],
-    ['gas', [['k', t('touch.gas')], t('ctl.touchGas')]],
-    ['drift', [['k', t('touch.drift')], t('ctl.holdSteer')]],
-    ['item', [['k', t('touch.item')], t('ctl.touchItem')]],
+    ['gas', [t('ctl.touchGas')]],
+    ['drift', [t('ctl.touchDrift')]],
+    ['item', [t('ctl.touchItem')]],
     ['brake', [['k', t('touch.brake')]]],
+    ['look', [t('ctl.touchLook')]],
     ['pause', [t('ctl.touchPause')]],
   ],
 };

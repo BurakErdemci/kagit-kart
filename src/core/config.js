@@ -257,6 +257,7 @@ export const config = {
     cameraShake: true,
     quality: 'auto',
     touchControls: 'auto',
+    steerMode: 'touch',
     autoAccelerate: false,
     showFps: false,
     lang: 'auto',

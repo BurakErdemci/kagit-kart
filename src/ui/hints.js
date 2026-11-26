@@ -12,10 +12,10 @@ const G = (a) => h('span', { 'data-glyph': a });
 // (and the Turkish suffix after a glyph) stays the translator's.
 const sentence = (key) => t(key).split(/\{(\w+)\}/).map((part, i) => (i % 2 ? G(part) : part)).filter((part) => part !== '');
 const TEXT = {
-  corner: () => sentence('hint.corner'),
-  tier: () => sentence('hint.tier'),
-  ramp: () => sentence('hint.ramp'),
-  item: () => sentence('hint.item'),
+  corner: (dev) => (dev === 'touch' ? [t('hint.touch.corner')] : sentence('hint.corner')),
+  tier: (dev) => (dev === 'touch' ? [t('hint.touch.tier')] : sentence('hint.tier')),
+  ramp: (dev) => (dev === 'touch' ? [t('hint.touch.ramp')] : sentence('hint.ramp')),
+  item: (dev) => (dev === 'touch' ? [t('hint.touch.item')] : sentence('hint.item')),
   portrait: () => [svg(ROTATE_PHONE, 'kk-rot'), t('hint.portrait')],
 };
 
@@ -25,6 +25,8 @@ export function createHints(ctx) {
   const queue = [];
   let current = null;
   let teach = null;
+  let teachTouch = false;
+  let teachFading = false;
   let teachLeft = 0;
   let race = null; // { turn: Float32Array, n, length, ramps: [t] }
   let seen = ctx.store.get('uiHints', {}) || {};
@@ -94,6 +96,30 @@ export function createHints(ctx) {
   function openTeach() {
     if (teach || game.settings?.seenTutorial) return;
     const dev = ctx.device();
+    if (dev === 'touch') {
+      const tilt = game.settings?.steerMode === 'tilt';
+      teachTouch = true;
+      teachFading = false;
+      teach = h('div', { class: 'kk-teach-touch' },
+        h('div', { class: 'kk-teach-half is-left kk-pop' },
+          h('i', { class: 'kk-tape' }),
+          sheet([
+            h('div', { class: 'kk-kicker' }, t('teach.kicker')),
+            h('b', null, t(tilt ? 'teach.touch.leftTilt' : 'teach.touch.left')),
+            !tilt ? h('small', null, t('teach.touch.leftSub')) : null,
+          ], { dk: 3, rot: -1.4 })),
+        h('div', { class: 'kk-teach-half is-right kk-pop' },
+          h('i', { class: 'kk-tape' }),
+          sheet([
+            h('b', null, t('teach.touch.right')),
+            h('small', null, t('teach.touch.rightHold')),
+          ], { dk: 2, rot: 1.4 })));
+      el.appendChild(teach);
+      teachLeft = 0.2;
+      return;
+    }
+    teachTouch = false;
+    teachFading = false;
     teach = h('div', { class: 'kk-teach kk-pop' }, sheet([
       h('div', { class: 'kk-kicker' }, t('teach.kicker')),
       h('div', { class: 'kk-h' }, lt(t('teach.title'))),
@@ -106,6 +132,8 @@ export function createHints(ctx) {
     if (!teach) return;
     teach.remove();
     teach = null;
+    teachTouch = false;
+    teachFading = false;
     if (markSeen) ctx.api('setSetting', 'seenTutorial', true);
   }
 
@@ -120,8 +148,18 @@ export function createHints(ctx) {
       if (current && view !== 'race' && current.key !== 'portrait') { current.el.remove(); current = null; }
       if (game.touch && innerHeight > innerWidth * 1.1) once('portrait');
       if (teach) {
-        if (game.phase === 'race') teachLeft -= dt;
-        if (teachLeft <= 0 || view !== 'race') closeTeach(true);
+        if (teachTouch) {
+          if (game.phase === 'race' && !teachFading) {
+            teachFading = true;
+            teach.classList.add('kk-folding');
+            if (ctx.reduced()) teachLeft = 0;
+          }
+          if (teachFading) teachLeft -= dt;
+          if ((teachFading && teachLeft <= 0) || view !== 'race') closeTeach(true);
+        } else {
+          if (game.phase === 'race') teachLeft -= dt;
+          if (teachLeft <= 0 || view !== 'race') closeTeach(true);
+        }
       }
       const p = game.player;
       if (view === 'race' && game.phase === 'race' && p && race) {

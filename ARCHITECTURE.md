@@ -421,12 +421,19 @@ listeners for game keys). Calls `game.api.*` only.
 **Touch** (Pointer Events only): `touch-action:none; user-select:none;
 -webkit-touch-callout:none` on the game root; each finger tracked by
 `pointerId` with `setPointerCapture`; `pointercancel`/`lostpointercapture`
-release; `contextmenu` prevented. Writes `game.input.touch`. **Teaching**: on the
-first race (storage flag) a controls card for the active device during the
-countdown; one-time contextual hints (first corner: "Drift: Space basılı tut +
-yön"; first tier-1 spark: "Bırak → turbo"; first trick ramp: "Rampanın ucunda
-drift'e bas"; first item: "X ile kullan, ↓ + X geriye at"). Portrait on a phone
-is playable (horizontal FOV); show a one-time "Yatay çevirirsen daha iyi" hint.
+release; `contextmenu` prevented. Writes `game.input.touch`. Auto-gas is
+always on after the countdown (`brake < 0.5`). Invisible left-half steer zone
+(dynamic center `x0`, ±60 px lock, 6 px dead zone, paper protractor while
+held) and right-half drift zone (holds `throttle = 1` during countdown, else
+drift with live tier spark ring); bottom-right `FREN` pill, top-center `[❚❚]`
+and hold-to-look-back eye chips, and a contextual right-arc item seal (visible
+only during roulette or held item; tap/hold forward, swipe down ≥ 28 px throws
+backward). Optional `steerMode: 'tilt'` steers via `DeviceOrientationEvent`
+(±25°, 3° dead zone) and turns the left half into a brake zone. **Teaching**:
+on the first race (storage flag) a controls card for desktop/gamepad or a
+taped-paper left/right split overlay on touch during the countdown (folds on
+GO); one-time contextual hints per device. Portrait on a phone is playable
+(horizontal FOV); show a one-time "Yatay çevirirsen daha iyi" hint.
 
 ### 10.5 Scenery (TRACKS agent)
 Themes in `src/scenery/themes/<id>.js`, imported statically by `scenery.js`.

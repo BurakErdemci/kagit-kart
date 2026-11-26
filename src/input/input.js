@@ -222,7 +222,7 @@ export function createInput(game) {
     out.item = item;
     out.lookBack = lookBack;
 
-    if (game.settings.autoAccelerate && game.phase !== 'countdown' && out.brake < 0.5) out.throttle = 1;
+    if ((game.settings.autoAccelerate || game.touch) && game.phase !== 'countdown' && out.brake < 0.5) out.throttle = 1;
 
     if (input.testControls) Object.assign(out, input.testControls);
     return out;

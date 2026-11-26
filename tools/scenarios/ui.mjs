@@ -543,26 +543,63 @@ try {
     await sleep(400);
     await shot('countdown');
     check('touch: controls shown', await ev(() => window.__kk.game.touch && !document.querySelector('.kk-touch').hidden));
-    check('touch: controls card shows touch controls', await ev(() => /DRIFT/.test(document.querySelector('.kk-teach')?.textContent || '')));
-    const fire = (sel, type, id, dx = 0) => ev(([s, t, i, d]) => {
+    check('touch: teaching overlay shows left/right split during countdown', await ev(() => /direksiyon|steer/i.test(document.querySelector('.kk-teach-touch')?.textContent || '')));
+    const fire = (sel, type, id, dx = 0, dy = 0) => ev(([s, t, i, x, y]) => {
       const el = document.querySelector(s);
       const r = el.getBoundingClientRect();
-      el.dispatchEvent(new PointerEvent(t, { pointerId: i, pointerType: 'touch', bubbles: true, cancelable: true, clientX: r.left + r.width / 2 + d, clientY: r.top + r.height / 2 }));
-    }, [sel, type, id, dx]);
-    await fire('.kk-steer', 'pointerdown', 11, -100);
-    await fire('.kk-steer', 'pointermove', 11, -30);
-    await fire('.kk-tgas', 'pointerdown', 12);
-    await fire('.kk-tdrift', 'pointerdown', 13);
+      el.dispatchEvent(new PointerEvent(t, { pointerId: i, pointerType: 'touch', bubbles: true, cancelable: true, clientX: r.left + r.width / 2 + x, clientY: r.top + r.height / 2 + y }));
+    }, [sel, type, id, dx, dy]);
+    await fire('.kk-drift-zone', 'pointerdown', 10);
     let t = await ev(() => ({ ...window.__kk.game.input.touch }));
-    check('touch: steer + gas + drift held by three fingers', t.steer > 0.5 && t.throttle === 1 && t.drift === true, JSON.stringify(t));
-    await fire('.kk-tgas', 'pointerup', 12);
+    check('touch: countdown hold on drift zone writes throttle = 1 (not drift)', t.throttle === 1 && !t.drift, JSON.stringify(t));
+    await fire('.kk-drift-zone', 'pointerup', 10);
+    await wait(() => window.__kk.game.phase === 'race', null, 10000);
+    await sleep(300);
+    check('touch: teaching overlay folds away when race starts', await ev(() => !document.querySelector('.kk-teach-touch')));
+    const restCover = await ev(() => {
+      const boxes = [];
+      for (const rootSel of ['.kk-touch', '.kk-hud']) {
+        const rootEl = document.querySelector(rootSel);
+        if (!rootEl) continue;
+        for (const el of rootEl.querySelectorAll('.kk-place, .kk-panel, .kk-map, .kk-slot, .kk-tchip, .kk-steer-mark, .kk-drift-stamp, .kk-tbrake')) {
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+          const r = el.getBoundingClientRect();
+          const x0 = Math.max(0, r.left), x1 = Math.min(innerWidth, r.right);
+          const y0 = Math.max(0, r.top), y1 = Math.min(innerHeight, r.bottom);
+          if (x1 > x0 && y1 > y0) boxes.push([x0, y0, x1, y1]);
+        }
+      }
+      const xs = [...new Set(boxes.flatMap(([x0, , x1]) => [x0, x1]))].sort((a, b) => a - b);
+      let area = 0;
+      for (let i = 0; i + 1 < xs.length; i++) {
+        const w = xs[i + 1] - xs[i];
+        if (w <= 0) continue;
+        const ys = boxes.filter(([x0, , x1]) => x0 <= xs[i] && x1 >= xs[i + 1]).map(([, y0, , y1]) => [y0, y1]).sort((a, b) => a[0] - b[0]);
+        let cy0 = -1, cy1 = -1;
+        for (const [y0, y1] of ys) {
+          if (y0 > cy1) { if (cy1 > cy0) area += w * (cy1 - cy0); cy0 = y0; cy1 = y1; }
+          else if (y1 > cy1) cy1 = y1;
+        }
+        if (cy1 > cy0) area += w * (cy1 - cy0);
+      }
+      return { pct: (area / (innerWidth * innerHeight)) * 100, count: boxes.length };
+    });
+    console.log(`  touch resting coverage: ${restCover.pct.toFixed(2)}% (${restCover.count} boxes at ${844}x${390})`);
+    check('touch: resting controls + HUD cover ≤ 6% of 844×390', restCover.pct > 0 && restCover.pct <= 6, `${restCover.pct.toFixed(2)}%`);
+    await fire('.kk-steer', 'pointerdown', 11, -60, 0);
+    await fire('.kk-steer', 'pointermove', 11, 0, 0);
+    await fire('.kk-drift-zone', 'pointerdown', 13);
+    await fire('.kk-tbrake', 'pointerdown', 12);
     t = await ev(() => ({ ...window.__kk.game.input.touch }));
-    check('touch: lifting one finger releases only its control', t.throttle === 0 && t.drift === true && t.steer > 0.5, JSON.stringify(t));
-    await fire('.kk-tdrift', 'pointercancel', 13);
+    check('touch: steer + drift + brake held by three fingers', t.steer > 0.5 && t.drift === true && t.brake === 1, JSON.stringify(t));
+    await fire('.kk-tbrake', 'pointerup', 12);
+    t = await ev(() => ({ ...window.__kk.game.input.touch }));
+    check('touch: lifting one finger releases only its control', t.brake === 0 && t.drift === true && t.steer > 0.5, JSON.stringify(t));
+    await fire('.kk-drift-zone', 'pointercancel', 13);
     await fire('.kk-steer', 'pointerup', 11);
     t = await ev(() => ({ ...window.__kk.game.input.touch }));
-    check('touch: cancel/up release everything', t.steer === 0 && !t.drift, JSON.stringify(t));
-    await wait(() => window.__kk.game.phase === 'race', null, 10000);
+    check('touch: cancel/up release everything', t.steer === 0 && !t.drift && t.brake === 0, JSON.stringify(t));
     await ev(() => { window.__kk.game.player.autopilot = true; });
     await sleep(1800);
     await shot('race');

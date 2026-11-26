@@ -230,3 +230,5 @@ export const WRONG_SIGN = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d
 export const SPEAKER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h4l5-4.2v14.4l-5-4.2h-4z" fill="${INK}"/><path d="M15.5 9.2q1.8 2.8 0 5.6M18 6.6q3.8 5.4 0 10.8" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 export const PAUSE_GLYPH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="${INK}"/></svg>`;
+
+export const LOOK_EYE = `<svg viewBox="0 0 32 24" aria-hidden="true"><g transform="translate(1 1)"><path d="M3 12Q16 2 29 12Q16 22 3 12Z" fill="#faf4e4"/><circle cx="16" cy="12" r="4.2" fill="#5f7fa3"/></g><g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12Q16 2 29 12Q16 22 3 12Z"/><circle cx="16" cy="12" r="4.2"/><circle cx="16" cy="12" r="1.4" fill="${INK}" stroke="none"/></g></svg>`;

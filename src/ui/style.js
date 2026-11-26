@@ -192,7 +192,7 @@ ${dkFine}
 .kk-best span{color:var(--ink2); font-weight:600}
 
 /* settings & controls */
-.kk-form{position:absolute; left:50%; top:50%; width:40em; max-width:calc(100% - 4em); translate:-50% -46%; rotate:-.6deg; pointer-events:none}
+.kk-form{position:absolute; left:50%; top:50%; width:40em; max-width:calc(100% - 4em); translate:-50% -46%; rotate:-.6deg; pointer-events:none; z-index:11}
 .kk-form>.kk-sheet>.kk-paper{padding:1.4em 2em 1.6em}
 .kk-form .kk-h{font-size:2.4em}
 .kk-rows{margin-top:.9em; display:flex; flex-direction:column}
@@ -345,9 +345,9 @@ ${dkFine}
 .kk-checker-wrap{filter:drop-shadow(.12em .15em 0 rgba(45,42,50,.8)); transform:rotate(-3deg)}
 
 /* ---------------------------------------------------------------- panels: pause, results, standings, podium */
-.kk-dim{position:absolute; inset:0; pointer-events:auto;
+.kk-dim{position:absolute; inset:0; pointer-events:auto; z-index:10;
   background:radial-gradient(rgba(45,42,50,.5) 30%, transparent 33%) 0 0/7px 7px, rgba(45,42,50,.3)}
-.kk-pause{position:absolute; left:50%; top:50%; width:25em; translate:-50% -50%; rotate:-1.2deg}
+.kk-pause{position:absolute; left:50%; top:50%; width:25em; translate:-50% -50%; rotate:-1.2deg; z-index:11}
 .kk-pause>.kk-sheet>.kk-paper{padding:1.5em 2em 1.7em}
 .kk-pause .kk-h{font-size:2.5em}
 .kk-toc{margin-top:.8em; display:flex; flex-direction:column}
@@ -412,31 +412,35 @@ ${dkFine}
 
 /* ---------------------------------------------------------------- touch */
 .kk-touch{position:absolute; inset:0; pointer-events:none}
-.kk-tzone{position:absolute; pointer-events:auto; touch-action:none}
-.kk-steer{left:0; bottom:0; width:42%; height:62%}
-.kk-track{position:absolute; left:calc(1.6em + var(--sal)); bottom:calc(1.8em + var(--sab)); width:17em; height:5.2em; border-radius:2.6em;
-  background:rgba(250,244,228,.55); box-shadow:inset 0 0 0 .18em rgba(45,42,50,.75), .16em .2em 0 rgba(45,42,50,.45)}
-.kk-track::before, .kk-track::after{position:absolute; top:50%; margin-top:-.6em; font:800 1.2em/1 var(--fb); color:var(--ink2)}
-.kk-track::before{content:'◀'; left:.9em} .kk-track::after{content:'▶'; right:.9em}
-.kk-knob{position:absolute; left:50%; top:50%; width:5.6em; height:5.6em; margin:-2.8em 0 0 -2.8em; border-radius:50%;
-  background:var(--paper-hi); box-shadow:inset 0 0 0 .2em var(--ink), .18em .24em 0 rgba(45,42,50,.8)}
-.kk-knob::after{content:''; position:absolute; inset:1.6em; border-radius:50%; border:.16em dashed var(--ink3)}
-.kk-tbtn{position:absolute; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;
-  background:rgba(250,244,228,.8); box-shadow:inset 0 0 0 .2em var(--ink), .2em .26em 0 rgba(45,42,50,.8);
-  font:800 1em/1 var(--fb); letter-spacing:.06em; color:var(--ink); pointer-events:auto; touch-action:none}
-.kk-tbtn.is-down{transform:translate(.14em,.18em); box-shadow:inset 0 0 0 .2em var(--ink), .06em .08em 0 rgba(45,42,50,.8); background:var(--mustard)}
-.kk-tbtn .kk-svg{width:55%; height:55%}
-.kk-tgas{right:calc(1.2em + var(--sar)); bottom:calc(1.4em + var(--sab)); width:8em; height:8em; border-radius:1.6em}
-.kk-tgas.is-auto{background:rgba(242,193,78,.55)}
-.kk-tdrift{right:calc(10.2em + var(--sar)); bottom:calc(1.2em + var(--sab)); width:7.4em; height:7.4em}
-.kk-titem{right:calc(11.1em + var(--sar)); bottom:calc(9.9em + var(--sab)); width:5.6em; height:5.6em}
-.kk-tbrake{right:calc(2.5em + var(--sar)); bottom:calc(10.6em + var(--sab)); width:5.4em; height:5.4em}
-.kk-tlook{left:calc(1.6em + var(--sal)); bottom:calc(8.6em + var(--sab)); width:6.4em; height:3.2em; border-radius:1.6em}
-.kk-tauto{left:calc(50% + 2.6em); top:calc(1.1em + var(--sat)); height:3em; padding:0 .9em; border-radius:.6em; flex-direction:row; gap:.4em}
-.kk-tbtn>small{font-size:.8em; letter-spacing:.04em}
-.kk-tpause{left:50%; top:calc(.8em + var(--sat)); width:3.6em; height:3.6em; margin-left:-1.8em; border-radius:.6em}
-.kk-tpause .kk-svg{width:1.6em; height:1.6em}
-.kk-tbtn.is-armed{background:rgba(242,193,78,.9)}
+.kk-tzone{position:absolute; pointer-events:auto; touch-action:none; z-index:1}
+.kk-steer{left:var(--sal); width:calc(50% - var(--sal)); top:calc(64px + var(--sat)); bottom:var(--sab)}
+.kk-drift-zone{left:50%; right:var(--sar); top:calc(64px + var(--sat)); bottom:var(--sab)}
+.kk-steer-mark{position:absolute; left:calc(25px + var(--sal)); bottom:calc(15px + var(--sab)); width:48px; height:20px; border-radius:10px;
+  border:1.5px dashed rgba(45,42,50,.72); background:rgba(250,244,228,.58); display:flex; align-items:center; justify-content:space-between;
+  padding:0 7px; font:900 9px/1 var(--fb); color:rgba(45,42,50,.82); pointer-events:none}
+.kk-steer-mark i{width:5px; height:5px; border-radius:50%; background:rgba(45,42,50,.75)}
+.kk-drift-stamp{position:absolute; right:calc(17px + var(--sar)); bottom:calc(11px + var(--sab)); width:42px; height:42px; border-radius:50%;
+  border:1.6px dashed rgba(45,42,50,.72); background:rgba(250,244,228,.52); display:flex; align-items:center; justify-content:center; padding:8px; pointer-events:none}
+.kk-drift-stamp .kk-svg{width:100%; height:100%; opacity:.82}
+.kk-tbtn{position:absolute; display:flex; align-items:center; justify-content:center; pointer-events:auto; touch-action:none; z-index:3;
+  background:rgba(250,244,228,.82); border:1.6px solid var(--ink); box-shadow:1.5px 2px 0 rgba(45,42,50,.78); color:var(--ink)}
+.kk-tbtn.is-down, .kk-tchip.is-down{transform:translate(1px, 1.5px); box-shadow:.5px .5px 0 rgba(45,42,50,.82); background:var(--mustard)}
+.kk-tbrake{right:calc(87px + var(--sar)); bottom:calc(9px + var(--sab)); min-width:48px; height:24px; padding:0 8px; border-radius:12px;
+  font:800 9px/1 var(--fb); letter-spacing:.06em}
+.kk-top-util{position:absolute; left:50%; top:calc(7px + var(--sat)); transform:translateX(-50%); display:flex; gap:6px; align-items:center; pointer-events:none; z-index:3}
+.kk-tchip{height:27px; min-width:30px; padding:0 7px; border-radius:5px; background:rgba(250,244,228,.82); border:1.6px solid var(--ink);
+  box-shadow:1.5px 2px 0 rgba(45,42,50,.82); display:inline-flex; align-items:center; justify-content:center; color:var(--ink);
+  pointer-events:auto; touch-action:none}
+.kk-tpause .kk-svg{width:14px; height:14px}
+.kk-teye .kk-svg{width:18px; height:14px}
+.kk-protractor{position:absolute; width:134px; height:76px; transform:translate(-50%, -35%); pointer-events:none; z-index:4}
+.kk-protractor svg{width:100%; height:100%; overflow:visible}
+.kk-drift-ring{position:absolute; width:78px; height:78px; transform:translate(-50%, -50%); pointer-events:none; z-index:4}
+.kk-drift-ring svg{width:100%; height:100%; overflow:visible}
+.kk-drift-tag{position:absolute; left:50%; top:-12px; transform:translateX(-50%) rotate(-2deg); background:#3b96f5; color:#fff;
+  border:1.5px solid var(--ink); box-shadow:1.5px 2px 0 rgba(45,42,50,.85); padding:2px 7px; font:800 9px/1 var(--fb); letter-spacing:.08em; white-space:nowrap}
+.kk-swipe-cue{display:none}
+.kk-map-halo{display:none}
 
 /* ---------------------------------------------------------------- hints */
 .kk-fps{position:absolute; left:50%; bottom:calc(.35em + var(--sab)); translate:-50% 0; padding:.1em .55em; font:700 .8em var(--fb); color:var(--ink2);
@@ -481,7 +485,7 @@ ${dkFine}
   .kk-card .kk-h{font-size:1.55em}
   .kk-form{top:calc(50% + 1.2em)} .kk-form>.kk-sheet>.kk-paper{padding:.8em 1.4em 1em} .kk-form .kk-h{font-size:1.8em}
   .kk-form{width:68em; max-width:calc(100% - 2em)}
-  .kk-form .kk-rows{display:grid; grid-auto-flow:column; grid-template-rows:repeat(5,auto); column-gap:2.2em}
+  .kk-form .kk-rows{display:grid; grid-auto-flow:column; grid-template-rows:repeat(6,auto); column-gap:2.2em}
   .kk-srow{padding:.2em .5em; min-height:3.4em; grid-template-columns:7.8em 1fr} .kk-rows{margin-top:.4em} .kk-crow{padding:.3em .4em; grid-template-columns:7.8em 1fr}
   .kk-opt{padding:.55em .6em} .kk-arrow{width:2.4em; height:2.4em}
   .kk-btn .kk-paper{padding:.8em 1.5em .85em; font-size:1.15em}
@@ -499,17 +503,47 @@ ${dkFine}
   .kk-flip b{display:none}
   .kk-teach{width:19em}
 }
-/* touch race layout: controls own the bottom corners, so the map and place move up */
-.kk-touch-race .kk-hud-bl{left:auto; bottom:auto; right:calc(1.4em + var(--sar)); top:calc(7.8em + var(--sat))}
-.kk-touch-race .kk-map{width:8.4em; height:8.4em}
-.kk-touch-race .kk-hud-br{right:auto; left:calc(9.6em + var(--sal)); top:calc(.4em + var(--sat)); bottom:auto}
-.kk-touch-race .kk-place{font-size:4.2em}
-.kk-touch-race .kk-place .kk-of{font-size:.24em}
+/* touch race layout: Variant A compact HUD + Variant B right-arc item seal + taped-paper teaching split */
+.kk-touch-race .kk-hud-tl{left:calc(8px + var(--sal)); top:calc(9px + var(--sat)); gap:0}
+.kk-touch-race .kk-hud-br{left:calc(8px + var(--sal)); top:calc(9px + var(--sat)); right:auto; bottom:auto}
+.kk-touch-race .kk-place{width:48px; height:46px; font-size:2.3em; transform:rotate(-3deg)}
+.kk-touch-race .kk-place .kk-sheet{width:100%; height:100%; filter:drop-shadow(2.2px 2.8px 0 rgba(45,42,50,.86))}
+.kk-touch-race .kk-place .kk-paper{position:absolute; inset:0; padding:3px 10px 4px 4px; display:flex; align-items:center}
+.kk-touch-race .kk-place .kk-num{max-width:100%}
+.kk-touch-race .kk-place .kk-lt, .kk-touch-race .kk-place .kk-lt>svg{max-width:100%; height:auto}
+.kk-touch-race .kk-place .kk-of{right:4px; bottom:4px; font-size:9.5px}
+.kk-touch-race .kk-hud-tr{right:calc(8px + var(--sar)); top:calc(9px + var(--sat)); gap:5px}
+.kk-touch-race .kk-panel{transform:rotate(1deg)}
+.kk-touch-race .kk-panel .kk-sheet{filter:drop-shadow(1.5px 2px 0 rgba(45,42,50,.82))}
+.kk-touch-race .kk-panel .kk-paper{padding:4px 10px 5px; gap:8px}
+.kk-touch-race .kk-lap{font-size:15px}
+.kk-touch-race .kk-lap small{font-size:8.5px; margin-right:5px}
+#kk-root .kk-touch-race .kk-clockc{width:54px; height:16px; border-left:1.5px solid rgba(45,42,50,.22); padding-left:8px}
+.kk-touch-race .kk-split{margin-top:68px}
+.kk-touch-race .kk-hud-bl{left:auto; bottom:auto; right:calc(8px + var(--sar)); top:calc(41px + var(--sat))}
+.kk-touch-race .kk-map{width:64px; height:64px; transform:none; filter:drop-shadow(1.5px 2px 0 rgba(45,42,50,.55))}
+.kk-touch-race .kk-map .kk-paper{display:none}
+.kk-touch-race .kk-map svg{inset:0; width:100%; height:100%}
+.kk-touch-race .kk-map-halo{display:inline}
+.kk-touch-race .kk-slot{position:fixed; right:calc(10px + var(--sar)); bottom:calc(170px + var(--sab)); width:52px; height:52px;
+  pointer-events:auto; touch-action:none; z-index:3}
+.kk-touch-race .kk-slot:not(.has-item):not(.is-spinning){display:none}
+.kk-touch-race .kk-slot .kk-window{inset:6px; padding:3px}
+.kk-touch-race .kk-slot .kk-slot-name{display:none}
+.kk-touch-race .kk-slot .kk-count{right:-6px; top:-6px; bottom:auto; min-width:20px; height:20px; padding:0 4px; border-radius:10px; font-size:10px; line-height:20px}
+.kk-touch-race .kk-slot.has-item .kk-swipe-cue{display:block; position:absolute; left:50%; bottom:-11px; transform:translateX(-50%);
+  background:var(--ink); color:var(--paper-hi); font:800 7.5px/1 var(--fb); letter-spacing:.05em; padding:2px 5px; border-radius:3px; white-space:nowrap}
 .kk-touch-race .kk-flip b{display:none}
-.kk-touch-race .kk-hud-tl{left:calc(1em + var(--sal)); top:calc(1em + var(--sat))}
-.kk-touch-race .kk-slot{width:6.8em; height:6.8em; pointer-events:auto}
-.kk-touch-race .kk-mapmini{display:block}
-.kk-touch-race .kk-teach{top:calc(9.4em + var(--sat)); translate:none; right:auto; left:calc(1em + var(--sal)); width:26em}
+.kk-teach-touch{position:absolute; left:var(--sal); right:var(--sar); top:calc(66px + var(--sat)); bottom:var(--sab);
+  display:flex; justify-content:space-between; align-items:center; padding:0 16px; gap:18px; pointer-events:none}
+.kk-teach-half{position:relative; width:min(16em, 44%); pointer-events:none}
+.kk-teach-half .kk-paper{padding:.75em 1.1em .85em; display:flex; flex-direction:column; gap:.25em; background:rgba(243,234,211,.88)}
+.kk-teach-half b{font-weight:800; font-size:1.15em; color:var(--ink)}
+.kk-teach-half small{font-weight:600; font-size:.9em; color:var(--ink2)}
+.kk-teach-half .kk-tape{position:absolute; left:50%; top:-.55em; width:3.6em; height:1.1em; margin-left:-1.8em; background:rgba(242,193,78,.72);
+  transform:rotate(-3deg); z-index:2}
+.kk-teach-touch.kk-folding .kk-pop{animation:kk-fold .16s ease-in both}
+.kk-rm .kk-teach-touch.kk-folding .kk-pop{animation:none}
 @media (orientation:portrait){
   .kk-row{flex-direction:column; align-items:center; bottom:calc(2em + var(--sab)); gap:1em}
   .kk-card{width:min(24em, 86vw)} .kk-card .kk-paper{min-height:0} .kk-art{height:4.6em} .kk-art .kk-svg{width:4.4em; height:4.4em}
@@ -517,18 +551,12 @@ ${dkFine}
   .kk-steps{display:none}
   .kk-board .kk-tr{grid-template-columns:2.4em 2em 1fr 5.4em 0 3.6em}
   .kk-mini{top:calc(9.4em + var(--sat)); right:auto; left:calc(3em + var(--sal))}
-  .kk-touch-race .kk-tauto{left:calc(1em + var(--sal)); top:calc(11.4em + var(--sat))}
-  /* portrait race: the top row only fits slot, place and lap; pause goes under the lap panel, the map below it */
-  .kk-touch-race .kk-tpause{left:auto; right:calc(1.2em + var(--sar)); top:calc(6.4em + var(--sat)); margin-left:0}
-  .kk-touch-race .kk-hud-bl{top:calc(11em + var(--sat))}
-  /* the controls card sits under the top row, the countdown numerals below it over the road */
-  .kk-touch-race .kk-teach{top:calc(16.5em + var(--sat)); width:calc(100% - 2em)}
+  .kk-teach-touch{align-items:flex-end; padding-bottom:130px}
   .kk-center{top:44%}
   /* podium captions: a column at the lower left, the go button stays at the lower right */
   .kk-podium{left:calc(1em + var(--sal)); right:auto; bottom:calc(6em + var(--sab)); flex-direction:column; align-items:flex-start; gap:.6em}
   .kk-cap.c1{order:1; translate:none} .kk-cap.c2{order:2} .kk-cap.c3{order:3}
   .kk-touch-race .kk-hint, .kk-hint{bottom:auto; top:32%}
-  .kk-track{width:14em}
   /* the turn-your-phone note sits over the desk above the book, never across the cover's title */
   .kk-hint.kk-hint-top{top:calc(1.4em + var(--sat)); max-width:calc(100% - 2em)}
   /* track select: tabs down the right edge at the top, the chapter card full width along the bottom */

@@ -224,8 +224,8 @@ export function createUI(game) {
     if (touchRace !== lastTouchRace) {
       lastTouchRace = touchRace;
       touch.setActive(touchRace);
-      root.classList.toggle('kk-touch-race', touchRace);
     }
+    root.classList.toggle('kk-touch-race', !!game.touch && view === 'race');
 
     const nav = game.input?.nav || NO_NAV;
     if (!sawNav && (nav.up || nav.down || nav.left || nav.right || nav.confirm || nav.back || nav.pause)) sawNav = true;
@@ -236,6 +236,7 @@ export function createUI(game) {
     else if (view === 'title' || view.startsWith('menu:')) menus.handle(nav);
 
     if (view === 'race') hud.update(frameDt);
+    if (touchRace) touch.update(frameDt);
     hints.update(frameDt, view);
 
     // Locked means: a pad player has no gesture yet, or a gesture created the context but it did not

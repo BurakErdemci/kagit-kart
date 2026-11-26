@@ -87,12 +87,21 @@ export function createAudio(game) {
     }
   }
 
+  // After backgrounding or the lock screen iOS leaves the context 'interrupted' (not 'suspended') and
+  // may drop the session type, so the game came back silent (owner's iPhone, 26 Nov 2026). Retry on
+  // return and on every later touch until it runs again; resume() needs a gesture on some iOS builds.
+  function revive() {
+    if (!ctx || ctx.state === 'closed' || ctx.state === 'running') return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }
+    ctx.resume().catch(() => {});
+  }
   function onVisibility() {
     if (!ctx || ctx.state === 'closed') return;
     if (document.hidden) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
-    else if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    else revive();
   }
   document.addEventListener('visibilitychange', onVisibility);
+  document.addEventListener('pointerdown', revive, { capture: true, passive: true });
 
   // ---- settings -------------------------------------------------------------------------------------
   function applySettings() {
@@ -390,6 +399,7 @@ export function createAudio(game) {
     for (const off of offs) off();
     offs.length = 0;
     document.removeEventListener('visibilitychange', onVisibility);
+    document.removeEventListener('pointerdown', revive, { capture: true });
     if (A) { A.music.stopAll(0.05); A.engines.dispose(); }
     if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
     A = null;

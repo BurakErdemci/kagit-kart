@@ -6,7 +6,7 @@ export default {
   'boot.loadFail': 'Could not load the game. Check your connection and reload the page.',
   'boot.noWebgl2': 'This browser does not support WebGL2.',
   'boot.startFail': 'Could not start the game: {reason}',
-  'canvas.label': 'Kâğıt Kart game canvas',
+  'canvas.label': 'Pop-Up Racers game canvas',
   'ui.sound': 'Press a key or tap for sound',
 
   // touch keys and glyph labels
@@ -55,7 +55,7 @@ export default {
   'class.unit': 'g',
 
   // title and menus
-  'title.aria': 'Kâğıt Kart: tap to start',
+  'title.aria': 'Pop-Up Racers: tap to start',
   'title.cta': 'Tap to start',
   'step.mode': 'Mode',
   'step.class': 'Paper',
@@ -233,8 +233,8 @@ export default {
   'podium.you': 'You finished {place} · {points}',
 
   // 3D book (cover, pages)
-  'cover.tagline': 'POP-UP BOOK RACE',
-  'cover.sub': '4 CHAPTERS · 8 RACERS',
+  'cover.tagline': 'A FOLD-OUT BOOK RACE',
+  'cover.sub': '4 CHAPTERS · 8 DRIVERS',
   'print.turn': 'Turn',
 
   // page-print story passages

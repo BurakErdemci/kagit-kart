@@ -5,7 +5,7 @@ export default {
   'boot.loadFail': 'Oyun yüklenemedi. Bağlantını kontrol edip sayfayı yenile.',
   'boot.noWebgl2': 'Bu tarayıcı WebGL2 desteklemiyor.',
   'boot.startFail': 'Oyun başlatılamadı: {reason}',
-  'canvas.label': 'Kâğıt Kart oyun alanı',
+  'canvas.label': 'Pop-Up Racers oyun alanı',
   'ui.sound': 'Ses için bir tuşa bas ya da dokun',
 
   // touch keys and glyph labels
@@ -54,7 +54,7 @@ export default {
   'class.unit': 'g',
 
   // title and menus
-  'title.aria': 'Kâğıt Kart: başlamak için dokun',
+  'title.aria': 'Pop-Up Racers: başlamak için dokun',
   'title.cta': 'Başlamak için dokun',
   'step.mode': 'Mod',
   'step.class': 'Gramaj',

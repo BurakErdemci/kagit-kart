@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../core/rng.js';
 import { drawLettering, measureLettering } from '../ui/lettering.js';
-import { t } from '../i18n/i18n.js';
+import { lang, t } from '../i18n/i18n.js';
 
 export const INK = '#2d2a32';
 export const PAPER = '#f4ecd8';
@@ -716,6 +716,57 @@ function goldText(g, text, x, y, size, spacing) {
   g.restore();
 }
 
+// Standing pop-up title card for the cover: cardboard thickness, narrow bottom fold tab, cut-paper
+// letters and a golden-hour catch-light gradient so the upper line reads lifted off the crease.
+function paintStandingPopupCard(sizeTop, fillsTop) {
+  const c = canvas(1040, 360);
+  const g = c.getContext('2d');
+  const cx = 520;
+  const baseY = 300;
+  const opts = { size: sizeTop, style: 'cut', align: 'center', seed: 19, tracking: 0.036 };
+
+  drawLettering(g, 'POP-UP', {
+    ...opts, x: cx - 5, y: baseY + 6, shadowOffset: 0, halftone: false, rim: false,
+    colors: { fill: '#e0d3b6', shadow: '#e0d3b6' },
+  });
+  drawLettering(g, 'POP-UP', {
+    ...opts, x: cx - 3, y: baseY + 3, shadowOffset: 0, halftone: false, rim: false,
+    colors: { fill: '#faf4e4', shadow: '#faf4e4' },
+  });
+
+  const m = measureLettering('POP-UP', opts);
+  g.save();
+  g.fillStyle = '#efe5cd';
+  g.strokeStyle = 'rgba(45,42,50,0.32)';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(cx - m.width * 0.43, baseY + 4);
+  g.lineTo(cx + m.width * 0.43, baseY + 4);
+  g.lineTo(cx + m.width * 0.42, baseY - 8);
+  g.lineTo(cx - m.width * 0.42, baseY - 8);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.restore();
+
+  drawLettering(g, 'POP-UP', {
+    ...opts, x: cx, y: baseY, shadowOffset: { x: 0.020, y: 0.024 },
+    colors: { fill: fillsTop, shadow: '#1c2a30' },
+  });
+
+  g.save();
+  g.globalCompositeOperation = 'source-atop';
+  const lg = g.createLinearGradient(0, baseY - 190, 0, baseY + 10);
+  lg.addColorStop(0, 'rgba(255,244,210,0.20)');
+  lg.addColorStop(0.55, 'rgba(255,244,210,0.03)');
+  lg.addColorStop(1, 'rgba(20,30,36,0.14)');
+  g.fillStyle = lg;
+  g.fillRect(0, 0, c.width, c.height);
+  g.restore();
+
+  return c;
+}
+
 export function paintCover(aspect, seed = 17) {
   const W = 1152, H = Math.round(W / aspect);
   const c = canvas(W, H);
@@ -777,15 +828,84 @@ export function paintCover(aspect, seed = 17) {
   g.restore();
 
   const cx = (fx0 + fx1) / 2;
-  goldText(g, t('cover.tagline'), cx, H * 0.125, 34, 11);
-  goldRule(g, cx, H * 0.155, W * 0.42);
-  const fills = ['#f2c14e', '#d9483b', '#8fb3d9', '#e56b6f', '#faf4e4', '#9cc56b', '#f2c14e', '#d9483b', '#8fb3d9'];
-  drawLettering(g, 'Kâğıt', { x: cx, y: H * 0.37, size: 214, style: 'cut', align: 'center', seed: 7,
-    colors: { fill: fills.slice(0, 5), shadow: '#10232a' } });
-  drawLettering(g, 'Kart', { x: cx + 12, y: H * 0.535, size: 214, style: 'cut', align: 'center', seed: 8,
-    colors: { fill: fills.slice(5), shadow: '#10232a' } });
-  goldRule(g, cx, H * 0.595, W * 0.5);
-  kartCollage(g, cx + 20, H * 0.775, 1.12);
+  const isEn = lang() === 'en';
+  goldText(g, t('cover.tagline'), cx, H * 0.125, isEn ? 35 : 34, isEn ? 8 : 11);
+  goldRule(g, cx, H * 0.155, W * 0.44);
+
+  const fillsTop = ['#f2c14e', '#d9483b', '#8fb3d9', '#faf4e4', '#9cc56b', '#e56b6f'];
+  const fillsBot = ['#e56b6f', '#f2c14e', '#8fb3d9', '#faf4e4', '#d9483b', '#9cc56b'];
+  const sizeTop = 194, sizeBot = 186;
+  const yTop = H * 0.365, yBot = H * 0.535, foldY = yTop + 14;
+  const mTop = measureLettering('POP-UP', { size: sizeTop, style: 'cut', align: 'center', seed: 19, tracking: 0.036 });
+  const stripW = mTop.width + 44;
+
+  // Recessed crease slit, glued cream V-tabs, and golden-hour cast shadow under the standing POP-UP fold.
+  g.save();
+  g.fillStyle = 'rgba(8,18,22,0.74)';
+  g.beginPath();
+  g.roundRect(cx - stripW / 2, foldY - 5, stripW, 11, 3);
+  g.fill();
+
+  const tabXs = [-0.41, -0.21, -0.02, 0.21, 0.41];
+  for (let i = 0; i < tabXs.length; i++) {
+    const tx = cx + tabXs[i] * mTop.width;
+    const tw = 48;
+    g.fillStyle = 'rgba(8,20,24,0.45)';
+    g.beginPath();
+    g.moveTo(tx - tw * 0.48 + 7, foldY + 2);
+    g.lineTo(tx + tw * 0.52 + 11, foldY + 2);
+    g.lineTo(tx + tw * 0.40 + 13, foldY + 21);
+    g.lineTo(tx - tw * 0.54 + 5, foldY + 19);
+    g.closePath();
+    g.fill();
+    const pts = [
+      [tx - tw * 0.46, foldY],
+      [tx + tw * 0.46, foldY],
+      [tx + tw * 0.36, foldY + 16],
+      [tx - tw * 0.48, foldY + 15],
+    ];
+    pastePiece(g, pts, i % 2 ? '#e9dec4' : '#f3ead3', { shade: null, rim: 'rgba(255,250,240,0.68)' });
+    g.strokeStyle = 'rgba(45,42,50,0.50)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(tx - tw * 0.44, foldY + 1.5);
+    g.lineTo(tx + tw * 0.44, foldY + 1.5);
+    g.stroke();
+  }
+
+  const shCanvas = canvas(W, 420);
+  const sg = shCanvas.getContext('2d');
+  drawLettering(sg, 'POP-UP', {
+    x: cx, y: 310, size: sizeTop, style: 'cut', align: 'center', seed: 19, tracking: 0.036,
+    shadowOffset: 0, halftone: false, rim: false,
+    colors: { fill: '#09151a', shadow: '#09151a' },
+  });
+  g.save();
+  g.translate(0, foldY);
+  g.transform(1, 0.055, 0.46, 0.52, 18, -310 * 0.52);
+  g.globalAlpha = 0.54;
+  g.drawImage(shCanvas, 0, 0);
+  g.restore();
+
+  g.fillStyle = 'rgba(8,18,22,0.45)';
+  g.fillRect(cx - stripW / 2 + 8, foldY + 1, stripW - 8, 7);
+  g.restore();
+
+  drawLettering(g, 'RACERS', {
+    x: cx + 6, y: yBot + 16, size: sizeBot, style: 'cut', align: 'center', seed: 24, tracking: 0.028,
+    colors: { fill: fillsBot, shadow: '#10232a' },
+  });
+
+  const popupCard = paintStandingPopupCard(sizeTop, fillsTop);
+  g.save();
+  g.translate(cx, foldY);
+  // Positive c skews negative-y (letter tops) to the left in cover space so POP-UP stands upright in 3D view.
+  g.transform(1, 0, 0.44, 1.48, 0, 0);
+  g.drawImage(popupCard, -popupCard.width / 2, -300);
+  g.restore();
+
+  goldRule(g, cx, H * 0.605, W * 0.5);
+  kartCollage(g, cx + 20, H * 0.782, 1.10);
   goldText(g, t('cover.sub'), cx, H * 0.915, 26, 8);
   return c;
 }

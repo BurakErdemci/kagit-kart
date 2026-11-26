@@ -48,7 +48,7 @@ export function createMenus(ctx) {
   const cta = h('div', { class: 'kk-cover-cta' },
     h('i', { class: 'kk-tape' }),
     sheet([h('span', null, t('title.cta')), ctaGlyph], { dk: 1 }));
-  coverWrap.append(h('h1', { class: 'kk-sr' }, 'Kâğıt Kart'), cta);
+  coverWrap.append(h('h1', { class: 'kk-sr' }, 'Pop-Up Racers'), cta);
   let coverState = 'closed';
 
   coverWrap.addEventListener('click', () => { if (coverState === 'closed') startGame(); });
@@ -128,7 +128,7 @@ export function createMenus(ctx) {
   function buildMode() {
     const el = h('div', { class: 'kk-screen' });
     const back = () => ctx.api('setMenuScreen', 'title');
-    chrome(el, { title: t('menu.mode.title'), kicker: 'Kâğıt Kart', back, step: 'mode' });
+    chrome(el, { title: t('menu.mode.title'), kicker: 'Pop-Up Racers', back, step: 'mode' });
     const row = h('div', { class: 'kk-row' });
     const items = MODES.map((m, i) => {
       const card = popDelay(h('button', { class: 'kk-card kk-pop' },

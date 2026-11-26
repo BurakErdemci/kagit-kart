@@ -765,7 +765,7 @@ function boot() {
     renderer = createRenderer(game, root);
   } catch (e) {
     const card = document.getElementById('kk-boot');
-    if (card) card.replaceChildren('Kâğıt Kart', Object.assign(document.createElement('small'), { textContent: t('boot.noWebgl2') }));
+    if (card) card.replaceChildren('Pop-Up Racers', Object.assign(document.createElement('small'), { textContent: t('boot.noWebgl2') }));
     console.error('[boot] WebGL renderer failed', e);
     return;
   }
@@ -824,7 +824,7 @@ function showBootFailure(e) {
   const reason = String((e && e.message) || e || '').slice(0, 120);
   const small = document.createElement('small');
   small.textContent = t('boot.startFail', { reason });
-  card.replaceChildren('Kâğıt Kart', small);
+  card.replaceChildren('Pop-Up Racers', small);
 }
 
 try {

@@ -105,7 +105,7 @@ function drawCanvas(def, inkCss) {
     g.fillRect(x + w * 0.18, y + h * 0.8, w * 0.64, 3);
     g.textAlign = 'left';
   };
-  head('KÂĞIT KART', REGIONS.headL);
+  head('POP-UP RACERS', REGIONS.headL);
   head(upper(def.name || ''), REGIONS.headR);
   const chapter = def.chapter || 1;
   const left = 2 * (5 + 6 * chapter);

@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.burakerdemci.popupracers',
-  appName: 'Kâğıt Kart',
+  appName: 'Pop-Up Racers',
   webDir: 'app-www'
 };
 

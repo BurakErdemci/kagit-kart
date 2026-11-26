@@ -8,8 +8,8 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const DRIFT_ART = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#2d2a32" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 33q10-21 30-18"/><path d="M31 9l8 6-7 8"/></g></svg>';
 const STEER_DEAD = 6;
 const STEER_RANGE = 60;
-const TILT_DEAD = 2.5;
-const TILT_RANGE = 22;
+const TILT_DEAD = 2;
+const TILT_RANGE = 17;
 const SWIPE_BACK_PX = 28;
 const PROTRACTOR_MAX_ANG = (62 * Math.PI) / 180;
 const PROTRACTOR_R = 62;
@@ -477,12 +477,13 @@ export function createTouch(ctx) {
     const now = performance.now();
     const dtS = tiltLastT ? Math.min(0.1, (now - tiltLastT) / 1000) : 0;
     tiltLastT = now;
-    tiltSmooth = dtS ? tiltSmooth + (deg - tiltSmooth) * (1 - Math.exp(-dtS / 0.09)) : deg;
+    tiltSmooth = dtS ? tiltSmooth + (deg - tiltSmooth) * (1 - Math.exp(-dtS / 0.06)) : deg;
     const abs = Math.abs(tiltSmooth);
     const lin = abs <= TILT_DEAD ? 0 : Math.min(1, (abs - TILT_DEAD) / (TILT_RANGE - TILT_DEAD));
-    const v = Math.sign(tiltSmooth) * Math.pow(lin, 1.6);
-    // Half authority while drifting: full tilt swung the drift arc wildly (owner playtest, 26 Nov 2026).
-    state.steer = Math.max(-1, Math.min(1, state.drift ? v * 0.5 : v));
+    const v = Math.sign(tiltSmooth) * Math.pow(lin, 1.3);
+    // No drift damping: halving tilt while drifting (on top of this curve) left the owner unable to
+    // steer out of a drift; the wild drift arc came from the jitter the low-pass now removes.
+    state.steer = Math.max(-1, Math.min(1, v));
     write();
   }
 

@@ -5,6 +5,7 @@
   "description": "Kâğıt Kart: paper kart racer. The web game lives in src/; this package only carries the iOS app shell (Capacitor).",
   "dependencies": {
     "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.6.3"
   },
   "devDependencies": {

@@ -470,7 +470,8 @@ export function createTouch(ctx) {
     const deg = rawDeg - zero;
     const abs = Math.abs(deg);
     const v = abs <= TILT_DEAD ? 0 : Math.sign(deg) * Math.min(1, (abs - TILT_DEAD) / (TILT_RANGE - TILT_DEAD));
-    state.steer = Math.max(-1, Math.min(1, v));
+    // Half authority while drifting: full tilt swung the drift arc wildly (owner playtest, 26 Nov 2026).
+    state.steer = Math.max(-1, Math.min(1, state.drift ? v * 0.5 : v));
     write();
   }
 

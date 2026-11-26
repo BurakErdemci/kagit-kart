@@ -44,5 +44,11 @@
     card.dataset.failed = 'load';
     card.lastChild.textContent = kkText.fail;
   }, true);
+  // Two thumbs moving apart mid-race read as a pinch: iOS zoomed the page 2x with no way back (owner's
+  // iPhone, 26 Nov 2026). The app's WKWebView honours user-scalable=no; Safari ignores it, so also
+  // cancel WebKit's own gesture events.
+  ['gesturestart', 'gesturechange'].forEach(function (t) {
+    document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+  });
 </script>
 <script type="module" src="./src/main.js"></script>
